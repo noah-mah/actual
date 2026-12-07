@@ -10,6 +10,7 @@ export type FeatureFlag =
   | 'budgetAnalysisReport'
   | 'sankeyReport'
   | 'mobileCalculator'
+  | 'creditCardPayments'
   | 'nativeAppFeatures';
 
 /**
@@ -28,6 +29,9 @@ export type SyncedPrefs = Partial<
     | 'currencySpaceBetweenAmountAndSymbol'
     | 'defaultCurrencyCode'
     | `show-account-${string}-net-worth-chart`
+    // 'true' when the account is tracked as a credit card with a payment
+    // envelope (see loot-core/src/server/budget/credit-card-payments.ts)
+    | `credit-card-${string}`
     | `side-nav.show-balance-history-${string}`
     // @deprecated: superseded by `transaction-table-columns-${string}`; only
     // read as a fallback for budgets that never used the column manager

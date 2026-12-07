@@ -758,11 +758,21 @@ function AccountMenu({
   const { t } = useTranslation();
   const syncServerStatus = useSyncServerStatus();
   const newSidebarUIEnabled = useFeatureFlag('newSidebarUI');
+  const creditCardPaymentsEnabled = useFeatureFlag('creditCardPayments');
+  const [isCreditCard, setIsCreditCard] = useSyncedPref(
+    `credit-card-${account.id}`,
+  );
+  const canTrackCreditCard =
+    creditCardPaymentsEnabled && !account.offbudget && !account.closed;
 
   return (
     <Menu
       slot="close"
       onMenuSelect={item => {
+        if (item === 'toggle-credit-card') {
+          setIsCreditCard(String(isCreditCard !== 'true'));
+          return;
+        }
         onMenuSelect(item);
       }}
       items={[
@@ -799,6 +809,17 @@ function AccountMenu({
             : t('Show reconciled transactions'),
         },
         { name: 'export', text: t('Export') },
+        ...(canTrackCreditCard
+          ? [
+              {
+                name: 'toggle-credit-card',
+                text:
+                  isCreditCard === 'true'
+                    ? t('Stop tracking as a credit card')
+                    : t('Track as a credit card'),
+              } as const,
+            ]
+          : []),
         ...(account && !account.closed
           ? canSync
             ? [

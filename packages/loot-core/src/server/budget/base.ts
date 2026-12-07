@@ -9,6 +9,11 @@ import { getChangedValues } from '#shared/util';
 import type { CategoryGroupEntity } from '#types/models';
 
 import * as budgetActions from './actions';
+import {
+  getCreditCardChangeStart,
+  resetCreditCardCache,
+  updateCreditCardAdjustments,
+} from './credit-card-payments';
 import * as envelopeBudget from './envelope';
 import * as trackingBudget from './tracking';
 
@@ -346,6 +351,16 @@ export function triggerBudgetChanges(oldValues, newValues) {
   } finally {
     sheet.endTransaction();
   }
+
+  if (budgetType === 'envelope') {
+    // Only the months from the earliest change onwards can be affected.
+    const changeStart = getCreditCardChangeStart(oldValues, newValues);
+    if (changeStart !== null) {
+      updateCreditCardAdjustments(
+        changeStart === 'all' ? undefined : changeStart,
+      );
+    }
+  }
 }
 
 export async function doTransfer(categoryIds, transferId) {
@@ -372,6 +387,10 @@ export async function doTransfer(categoryIds, transferId) {
 }
 
 export async function createBudget(months) {
+  // New months, or a different budget: cached credit card results no longer
+  // line up with the spreadsheet.
+  resetCreditCardCache();
+
   const { data: groups }: { data: CategoryGroupEntity[] } = await aqlQuery(
     q('category_groups').select('*'),
   );
@@ -488,6 +507,12 @@ export async function createAllBudgets() {
 
   if (newMonths.length > 0) {
     await createBudget(range);
+  }
+
+  if (getBudgetType() === 'envelope') {
+    // The budget may have been reloaded or switched, so start over.
+    resetCreditCardCache();
+    updateCreditCardAdjustments();
   }
 
   // The range only grows while the budget is open, so every created month
