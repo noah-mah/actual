@@ -12,6 +12,12 @@ const meta = {
   parameters: {
     layout: 'centered',
   },
+  argTypes: {
+    size: {
+      control: 'inline-radio',
+      options: ['small', 'medium', 'large'],
+    },
+  },
   tags: ['autodocs'],
 } satisfies Meta<typeof Toggle>;
 
@@ -77,6 +83,82 @@ export const DisabledOn: Story = {
   },
 };
 
+const sizes = ['small', 'medium', 'large'] as const;
+
+export const Sizes: Story = {
+  args: {
+    id: 'toggle-sizes',
+    isOn: false,
+  },
+  render: function Render() {
+    return (
+      <View style={{ gap: 16 }}>
+        {[false, true].map(isOn => (
+          <View
+            key={String(isOn)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}
+          >
+            {sizes.map(size => (
+              <Toggle
+                key={size}
+                id={`toggle-size-${size}-${isOn ? 'on' : 'off'}`}
+                aria-label={`${size} ${isOn ? 'on' : 'off'}`}
+                isOn={isOn}
+                size={size}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Small (28 × 16) fits compact rows such as menus and lists. Medium (42 × 24) suits settings forms, and Large (56 × 32) gives touch targets more room. Toggles without a size render Small.',
+      },
+    },
+  },
+};
+
+export const DisabledSizes: Story = {
+  args: {
+    id: 'toggle-disabled-sizes',
+    isOn: false,
+  },
+  render: function Render() {
+    return (
+      <View style={{ gap: 16 }}>
+        {[false, true].map(isOn => (
+          <View
+            key={String(isOn)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 24 }}
+          >
+            {sizes.map(size => (
+              <Toggle
+                key={size}
+                id={`toggle-disabled-size-${size}-${isOn ? 'on' : 'off'}`}
+                aria-label={`${size} ${isOn ? 'on' : 'off'}`}
+                isOn={isOn}
+                isDisabled
+                size={size}
+              />
+            ))}
+          </View>
+        ))}
+      </View>
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: 'Disabled toggles keep their position and show at 50% opacity.',
+      },
+    },
+  },
+};
+
 export const Interactive: Story = {
   args: {
     id: 'toggle-interactive',
@@ -87,15 +169,23 @@ export const Interactive: Story = {
 
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <Toggle id="toggle-interactive" isOn={isOn} onToggle={setIsOn} />
-        <Text>{isOn ? 'Enabled' : 'Disabled'}</Text>
+        <Toggle
+          id="toggle-interactive"
+          size="medium"
+          isOn={isOn}
+          onToggle={setIsOn}
+        />
+        <label htmlFor="toggle-interactive">
+          <Text>{isOn ? 'Enabled' : 'Disabled'}</Text>
+        </label>
       </View>
     );
   },
   parameters: {
     docs: {
       description: {
-        story: 'An interactive toggle with state feedback.',
+        story:
+          'An interactive medium toggle. Click the switch or its label, or focus it and press Space. The thumb moves over 200 ms, or instantly under reduced motion.',
       },
     },
   },
