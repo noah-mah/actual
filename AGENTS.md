@@ -150,7 +150,8 @@ Reusable React UI components.
 
 - Shared components like Button, Input, Menu, etc.
 - Theme system and design tokens
-- Icons (375+ icons in SVG/TSX format)
+- Icons: [Lucide](https://lucide.dev) glyphs (`lucide-react`) exported under the
+  existing `Svg*` names
 
 #### 7. **crdt** (`packages/crdt/` - aliased as `@actual-app/crdt`)
 
@@ -396,7 +397,7 @@ describe('ComponentName', () => {
 - `packages/desktop-client/src/hooks/` - Custom React hooks
 - `packages/desktop-client/e2e/` - End-to-end tests
 - `packages/component-library/src/` - Reusable components
-- `packages/component-library/src/icons/` - Icon components (auto-generated, don't edit)
+- `packages/component-library/src/icons/` - Icon components (`Svg*` names mapped to Lucide glyphs)
 - `packages/docs/docs/` - Documentation source files (Markdown)
 - `packages/docs/docs/contributing/` - Developer documentation
 
@@ -444,7 +445,11 @@ yarn workspace @actual-app/web run playwright test --headed --debug accounts.tes
 
 ### Working with Icons
 
-Icons in `packages/component-library/src/icons/` are auto-generated. Don't manually edit them.
+Icons come from `lucide-react`. Each `Svg*` export in
+`packages/component-library/src/icons/v0`, `v1` and `v2` is a
+`createIcon(LucideGlyph)` line in that set's `index.ts`, so callers keep their
+old import paths and names. To add or change an icon, pick a Lucide glyph and
+add or edit that line. There is no icon generator.
 
 ## Troubleshooting
 

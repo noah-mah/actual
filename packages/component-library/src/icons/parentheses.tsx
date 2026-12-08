@@ -20,7 +20,9 @@ export const CloseParenthesis = halfParenthesis(
 
 function halfParenthesis(name: string, d: string, viewBox: string) {
   const Glyph = createLucideIcon(name, [['path', { d, key: name }]]);
-  return function Half(props: LucideProps) {
+  function HalfParenthesis(props: LucideProps) {
     return <Glyph viewBox={viewBox} nonScalingStroke {...props} />;
-  };
+  }
+  HalfParenthesis.displayName = name;
+  return HalfParenthesis;
 }

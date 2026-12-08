@@ -93,8 +93,9 @@ type ComponentSizeControlValues = {
 };
 
 // Typographic scale, aligned with styles.ts (smallText 13, mediumText 14,
-// verySmallText 12, mobileMenuItem 16). Mobile steps sizes up one notch
-// for readability; desktop stays compact.
+// verySmallText 12, mobileMenuItem 16). Small and medium are the same at
+// every width; large steps up on mobile for readability and extra-large
+// only gains line height there. Desktop stays compact.
 export const componentSizeText: Record<
   ComponentSize,
   Record<BreakpointGroup, ComponentSizeTextValues>

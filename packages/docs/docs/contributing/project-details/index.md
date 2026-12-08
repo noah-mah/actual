@@ -73,10 +73,10 @@ Reusable React UI components.
 
 - **Purpose**: Shared components like Button, Input, Menu, etc.
 - **Features**: Theme system, design tokens, and icon components
-- **Icons**: Contains 375+ icons in SVG/TSX format (auto-generated, don't edit manually)
+- **Icons**: [Lucide](https://lucide.dev) glyphs from `lucide-react`, exported under the existing `Svg*` names
 - **Key Directories**:
   - `src/` - Component source files
-  - `src/icons/` - Icon components (auto-generated)
+  - `src/icons/` - Icon components (each `Svg*` name mapped to a Lucide glyph)
 
 ### 7. crdt (`packages/crdt/` - aliased as `@actual-app/crdt`)
 

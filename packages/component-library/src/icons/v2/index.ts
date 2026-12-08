@@ -63,7 +63,9 @@ export const SvgCheck = createIcon(Check);
 export const SvgCheckAll = createIcon(SquareCheck);
 export const SvgCheckCircle1 = createIcon(CircleCheck);
 export const SvgCheckCircleHollow = createIcon(CircleCheck);
-export const SvgCloseParenthesis = createIcon(CloseParenthesis);
+export const SvgCloseParenthesis = createIcon(CloseParenthesis, {
+  fixedStroke: true,
+});
 export const SvgCloudUnknown = createIcon(Cloud);
 export const SvgCustomNotesPaper = createIcon(NotebookPen);
 export const SvgDownAndRightArrow = createIcon(CornerDownRight);
@@ -79,7 +81,9 @@ export const SvgMoonStars = createIcon(MoonStar);
 export const SvgNavigationMenu = createIcon(Menu);
 export const SvgNotesPaper = createIcon(StickyNote);
 export const SvgNotesPaperText = createIcon(FileText);
-export const SvgOpenParenthesis = createIcon(OpenParenthesis);
+export const SvgOpenParenthesis = createIcon(OpenParenthesis, {
+  fixedStroke: true,
+});
 export const SvgPencil1 = createIcon(Pencil);
 export const SvgPencilWriteAlternate = createIcon(PencilLine);
 export const SvgRefreshArrow = createIcon(RotateCw);
