@@ -13,6 +13,8 @@
     "#themes": "./src/themes/index.ts",
     "#View": "./src/View.tsx",
     "#hooks/*": "./src/hooks/*.ts",
+    "#icons/createIcon": "./src/icons/createIcon.tsx",
+    "#icons/parentheses": "./src/icons/parentheses.tsx",
     "#icons/v1": "./src/icons/v1/index.ts"
   },
   "exports": {
@@ -53,7 +55,6 @@
     "./date-range-picker": "./src/DateRangePicker.tsx"
   },
   "scripts": {
-    "generate:icons": "rm src/icons/*/*.tsx; cd src/icons && svgr --template template.ts --index-template index-template.ts --typescript --expand-props start -d . .",
     "test": "ENV=web vitest --run -c vitest.web.config.ts",
     "start:storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
@@ -63,6 +64,7 @@
     "@emotion/css": "^11.13.5",
     "@internationalized/date": "^3.12.4",
     "culori": "^4.0.2",
+    "lucide-react": "1.88.0",
     "react-aria-components": "^1.22.1",
     "usehooks-ts": "^3.1.1"
   },
@@ -72,9 +74,6 @@
     "@storybook/addon-a11y": "^10.6.2",
     "@storybook/addon-docs": "^10.6.2",
     "@storybook/react-vite": "^10.6.2",
-    "@svgr/babel-plugin-add-jsx-attribute": "^8.0.0",
-    "@svgr/cli": "^8.1.0",
-    "@svgr/core": "^8.1.0",
     "@testing-library/react": "16.3.3",
     "@types/culori": "^4.0.1",
     "@types/react": "^19.3.0",
