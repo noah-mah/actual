@@ -30,11 +30,6 @@
       "ignoreBinaries": ["bin/tsx"],
       "ignoreDependencies": ["extensionless"],
     },
-    "packages/component-library": {
-      "entry": ["src/icons/index-template.ts", "src/icons/template.ts"],
-      "ignore": ["src/icons/.svgrrc.js", "src/icons/add-attribute.ts"],
-      "ignoreDependencies": ["@svgr/babel-plugin-add-jsx-attribute"],
-    },
     "packages/crdt": {
       "ignore": ["src/proto/**"],
       "ignoreDependencies": ["@bufbuild/protoc-gen-es"],

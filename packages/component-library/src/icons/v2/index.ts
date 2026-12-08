@@ -1,52 +1,100 @@
-export { SvgCloseParenthesis } from './CloseParenthesis';
-export { SvgOpenParenthesis } from './OpenParenthesis';
-export { SvgSum } from './Sum';
-export { SvgSystem } from './System';
-export { SvgAlertTriangle } from './AlertTriangle';
-export { SvgArrowButtonDown1 } from './ArrowButtonDown1';
-export { SvgArrowButtonLeft1 } from './ArrowButtonLeft1';
-export { SvgArrowButtonRight1 } from './ArrowButtonRight1';
-export { SvgArrowButtonSingleLeft1 } from './ArrowButtonSingleLeft1';
-export { SvgArrowButtonUp1 } from './ArrowButtonUp1';
-export { SvgArrowsExpand3 } from './ArrowsExpand3';
-export { SvgArrowsShrink3 } from './ArrowsShrink3';
-export { SvgArrowsSynchronize } from './ArrowsSynchronize';
-export { SvgCalendar3 } from './Calendar3';
-export { SvgCalendar } from './Calendar';
-export { SvgCheckAll } from './CheckAll';
-export { SvgCheckCircle1 } from './CheckCircle1';
-export { SvgCheckCircleHollow } from './CheckCircleHollow';
-export { SvgCheck } from './Check';
-export { SvgCloudUnknown } from './CloudUnknown';
-export { SvgCloudUpload } from './CloudUpload';
-export { SvgCustomNotesPaper } from './CustomNotesPaper';
-export { SvgDownAndRightArrow } from './DownAndRightArrow';
-export { SvgDownloadThickBottom } from './DownloadThickBottom';
-export { SvgEditSkull1 } from './EditSkull1';
-export { SvgFavoriteStar } from './FavoriteStar';
-export { SvgFilter2 } from './Filter2';
-export { SvgHelp } from './Help';
-export { SvgHyperlink2 } from './Hyperlink2';
-export { SvgHyperlink3 } from './Hyperlink3';
-export { SvgInformationCircle } from './InformationCircle';
-export { SvgKey } from './Key';
-export { SvgLockClosed } from './LockClosed';
-export { SvgMoonStars } from './MoonStars';
-export { SvgNavigationMenu } from './NavigationMenu';
-export { SvgNotesPaperText } from './NotesPaperText';
-export { SvgNotesPaper } from './NotesPaper';
-export { SvgPencil1 } from './Pencil1';
-export { SvgPencilWriteAlternate } from './PencilWriteAlternate';
-export { SvgRefreshArrow } from './RefreshArrow';
-export { SvgRemoveAlternate } from './RemoveAlternate';
-export { SvgRemove } from './Remove';
-export { SvgSearch1 } from './Search1';
-export { SvgSearchAlternate } from './SearchAlternate';
-export { SvgSettingsSliderAlternate } from './SettingsSliderAlternate';
-export { SvgSubtract } from './Subtract';
-export { SvgSun } from './Sun';
-export { SvgUncheckAll } from './UncheckAll';
-export { SvgUploadThickBottom } from './UploadThickBottom';
-export { SvgValidationCheck } from './ValidationCheck';
-export { SvgViewHide } from './ViewHide';
-export { SvgViewShow } from './ViewShow';
+// Each export keeps the name of the icon it replaced and renders the Lucide
+// glyph that the Paper icons page maps it to.
+import {
+  Calendar,
+  CalendarDays,
+  Check,
+  ChevronLeft,
+  ChevronsDown,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronsUp,
+  CircleCheck,
+  CircleQuestionMark,
+  Cloud,
+  CornerDownRight,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  Info,
+  KeyRound,
+  Link2,
+  Lock,
+  Maximize2,
+  Menu,
+  Minimize2,
+  Minus,
+  Monitor,
+  MoonStar,
+  NotebookPen,
+  Pencil,
+  PencilLine,
+  RefreshCw,
+  RotateCw,
+  Search,
+  Sigma,
+  Skull,
+  SlidersHorizontal,
+  Square,
+  SquareCheck,
+  Star,
+  StickyNote,
+  Sun,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
+
+import { createIcon } from '#icons/createIcon';
+import { CloseParenthesis, OpenParenthesis } from '#icons/parentheses';
+
+export const SvgAlertTriangle = createIcon(TriangleAlert);
+export const SvgArrowButtonDown1 = createIcon(ChevronsDown);
+export const SvgArrowButtonLeft1 = createIcon(ChevronsLeft);
+export const SvgArrowButtonRight1 = createIcon(ChevronsRight);
+export const SvgArrowButtonSingleLeft1 = createIcon(ChevronLeft);
+export const SvgArrowButtonUp1 = createIcon(ChevronsUp);
+export const SvgArrowsExpand3 = createIcon(Maximize2);
+export const SvgArrowsShrink3 = createIcon(Minimize2);
+export const SvgArrowsSynchronize = createIcon(RefreshCw);
+export const SvgCalendar = createIcon(Calendar);
+export const SvgCalendar3 = createIcon(CalendarDays);
+export const SvgCheck = createIcon(Check);
+export const SvgCheckAll = createIcon(SquareCheck);
+export const SvgCheckCircle1 = createIcon(CircleCheck);
+export const SvgCheckCircleHollow = createIcon(CircleCheck);
+export const SvgCloseParenthesis = createIcon(CloseParenthesis, {
+  fixedStroke: true,
+});
+export const SvgCloudUnknown = createIcon(Cloud);
+export const SvgCustomNotesPaper = createIcon(NotebookPen);
+export const SvgDownAndRightArrow = createIcon(CornerDownRight);
+export const SvgDownloadThickBottom = createIcon(Download);
+export const SvgEditSkull1 = createIcon(Skull);
+export const SvgFavoriteStar = createIcon(Star);
+export const SvgHelp = createIcon(CircleQuestionMark);
+export const SvgHyperlink2 = createIcon(Link2);
+export const SvgInformationCircle = createIcon(Info);
+export const SvgKey = createIcon(KeyRound);
+export const SvgLockClosed = createIcon(Lock);
+export const SvgMoonStars = createIcon(MoonStar);
+export const SvgNavigationMenu = createIcon(Menu);
+export const SvgNotesPaper = createIcon(StickyNote);
+export const SvgNotesPaperText = createIcon(FileText);
+export const SvgOpenParenthesis = createIcon(OpenParenthesis, {
+  fixedStroke: true,
+});
+export const SvgPencil1 = createIcon(Pencil);
+export const SvgPencilWriteAlternate = createIcon(PencilLine);
+export const SvgRefreshArrow = createIcon(RotateCw);
+export const SvgRemove = createIcon(X);
+export const SvgSearchAlternate = createIcon(Search);
+export const SvgSettingsSliderAlternate = createIcon(SlidersHorizontal);
+export const SvgSubtract = createIcon(Minus);
+export const SvgSum = createIcon(Sigma);
+export const SvgSun = createIcon(Sun);
+export const SvgSystem = createIcon(Monitor);
+export const SvgUncheckAll = createIcon(Square);
+export const SvgValidationCheck = createIcon(Check);
+export const SvgViewHide = createIcon(EyeOff);
+export const SvgViewShow = createIcon(Eye);

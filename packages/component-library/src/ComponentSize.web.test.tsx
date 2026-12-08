@@ -86,10 +86,11 @@ describe('Button size', () => {
     const computed = getComputedStyle(button);
 
     // Base (narrow): comfortable mobile / tap-target scale.
-    expect(computed.fontSize).toBe('17px');
+    expect(computed.fontSize).toBe('16px');
     expect(computed.minHeight).toBe('40px');
 
-    // Steps down at the small and medium breakpoints.
+    // Steps down at the small and medium breakpoints. The font size stays
+    // 16px; the line height tightens on desktop.
     expectMediaDeclaration(
       button,
       '@media (min-width: 512px)',
@@ -98,7 +99,7 @@ describe('Button size', () => {
     expectMediaDeclaration(
       button,
       '@media (min-width: 730px)',
-      'font-size:16px',
+      'line-height:22px',
     );
   });
 
@@ -136,10 +137,10 @@ describe('Text size', () => {
     const text = screen.getByText('Large text');
     const computed = getComputedStyle(text);
 
-    // Base (narrow) value; steps down to 15px from the small breakpoint.
+    // Base (narrow) value; steps down to 14px from the small breakpoint.
     expect(computed.fontSize).toBe('16px');
     expect(computed.lineHeight).toBe('22px');
-    expectMediaDeclaration(text, '@media (min-width: 512px)', 'font-size:15px');
+    expectMediaDeclaration(text, '@media (min-width: 512px)', 'font-size:14px');
   });
 });
 
@@ -183,7 +184,7 @@ describe('Input size', () => {
     const computed = getComputedStyle(input);
 
     expect(computed.padding).toBe('10px');
-    expect(computed.fontSize).toBe('17px');
+    expect(computed.fontSize).toBe('16px');
     expect(computed.borderStyle).toBe('none');
     expectMediaDeclaration(input, '@media (min-width: 730px)', 'padding:8px');
   });
