@@ -1,4 +1,8 @@
 import { listen, send } from '@actual-app/core/platform/client/connection';
+import {
+  isCreditCardLinkPref,
+  isCreditCardPaymentTable,
+} from '@actual-app/core/shared/credit-cards';
 import type { ServerEvents } from '@actual-app/core/types/server-events';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
@@ -6,7 +10,11 @@ import { t } from 'i18next';
 import { accountGroupQueries } from './account-groups';
 import { accountQueries } from './accounts';
 import { resetSync, sync } from './app/appSlice';
-import { budgetBoundsQueries, categoryQueries } from './budget';
+import {
+  budgetBoundsQueries,
+  categoryQueries,
+  creditCardPaymentQueries,
+} from './budget';
 import {
   closeAndDownloadBudget,
   uploadBudget,
@@ -15,7 +23,7 @@ import { pushModal } from './modals/modalsSlice';
 import { addNotification } from './notifications/notificationsSlice';
 import type { Notification } from './notifications/notificationsSlice';
 import { payeeQueries } from './payees';
-import { loadPrefs } from './prefs/prefsSlice';
+import { loadPrefs, mergeSyncedPrefs } from './prefs/prefsSlice';
 import type { AppStore } from './redux/store';
 import { dashboardQueries, reportQueries } from './reports';
 import { getUserData, signOut } from './users/usersSlice';
@@ -137,6 +145,28 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
       if (tables.some(table => BUDGET_BOUNDS_TABLES.includes(table))) {
         void queryClient.invalidateQueries({
           queryKey: budgetBoundsQueries.all(),
+        });
+      }
+
+      // Undo, or a change synced from another device, can start or stop
+      // tracking a card; the app only learns of its own changes otherwise.
+      if (tables.includes('preferences')) {
+        void send('preferences/get').then(prefs => {
+          store.dispatch(
+            mergeSyncedPrefs(
+              Object.fromEntries(
+                Object.entries(prefs).filter(([id]) =>
+                  isCreditCardLinkPref(id),
+                ),
+              ),
+            ),
+          );
+        });
+      }
+
+      if (tables.some(isCreditCardPaymentTable)) {
+        void queryClient.invalidateQueries({
+          queryKey: creditCardPaymentQueries.all(),
         });
       }
 

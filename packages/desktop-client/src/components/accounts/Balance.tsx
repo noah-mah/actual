@@ -18,6 +18,7 @@ import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { useCachedSchedules } from '#hooks/useCachedSchedules';
+import { useCreditCardPaymentSummary } from '#hooks/useCreditCardPaymentSummary';
 import { useFormat } from '#hooks/useFormat';
 import { useSelectedItems } from '#hooks/useSelected';
 import { useSheetValue } from '#hooks/useSheetValue';
@@ -27,21 +28,28 @@ type DetailedBalanceProps = {
   name: string;
   balance: number;
   isExactBalance?: boolean;
+  isWarning?: boolean;
+  title?: string;
 };
 
 function DetailedBalance({
   name,
   balance,
   isExactBalance = true,
+  isWarning = false,
+  title,
 }: DetailedBalanceProps) {
   const format = useFormat();
   return (
     <Text
+      title={title}
       style={{
         borderRadius: 4,
         padding: '4px 6px',
-        color: theme.pillText,
-        backgroundColor: theme.pillBackground,
+        color: isWarning ? theme.warningText : theme.pillText,
+        backgroundColor: isWarning
+          ? theme.warningBackground
+          : theme.pillBackground,
       }}
     >
       {name}{' '}
@@ -175,6 +183,43 @@ function MoreBalances({ balanceQuery }: MoreBalancesProps) {
   );
 }
 
+type CreditCardPaymentBalancesProps = {
+  account: AccountEntity;
+};
+
+function CreditCardPaymentBalances({
+  account,
+}: CreditCardPaymentBalancesProps) {
+  const { t } = useTranslation();
+  const summary = useCreditCardPaymentSummary(account.id);
+
+  if (!summary) {
+    return null;
+  }
+
+  return (
+    <>
+      <DetailedBalance
+        name={t('Payment available:')}
+        balance={summary.available}
+        title={t(
+          "The balance of this card's payment category: money budgeted to it and card spending your categories covered, minus payments made to the card.",
+        )}
+      />
+      {summary.underfunded > 0 && (
+        <DetailedBalance
+          name={t('Underfunded:')}
+          balance={summary.underfunded}
+          isWarning
+          title={t(
+            "How much more to budget to this card's payment category to pay off the card. It comes from debt the card already had or spending your categories did not cover.",
+          )}
+        />
+      )}
+    </>
+  );
+}
+
 type BalancesProps = {
   balanceQuery: { name: `balance-query-${string}`; query: Query };
   showExtraBalances: boolean;
@@ -259,6 +304,8 @@ export function Balances({
       </Button>
 
       {showExtraBalances && <MoreBalances balanceQuery={balanceQuery} />}
+
+      {account && <CreditCardPaymentBalances account={account} />}
 
       {selectedItems.size > 0 && (
         <SelectedBalance selectedItems={selectedItems} account={account} />

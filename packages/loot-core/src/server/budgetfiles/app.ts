@@ -19,6 +19,7 @@ import {
 } from '#platform/server/sqlite';
 import { createApp } from '#server/app';
 import * as budget from '#server/budget/base';
+import { onBudgetBuilt } from '#server/budget/credit-card-payments';
 import * as cloudStorage from '#server/cloud-storage';
 import * as db from '#server/db';
 import * as mappings from '#server/db/mappings';
@@ -189,6 +190,10 @@ async function resetBudgetCache() {
       // further computations, and make every later `waitOnSpreadsheet` throw.
       spreadsheet.endTransaction();
     }
+
+    // Credit card payment tracking's cells were seeded with the rest; have it
+    // write them again so the cells depending on them are recalculated.
+    onBudgetBuilt();
 
     // The seeded cells were loaded rather than computed, so they aren't part
     // of the computation queue that normally gets cached.

@@ -9,8 +9,14 @@ import { getChangedValues } from '#shared/util';
 import type { CategoryGroupEntity } from '#types/models';
 
 import * as budgetActions from './actions';
+import {
+  creditCardActivityCell,
+  onBudgetBuilt,
+  onRowsChanged,
+} from './credit-card-payments';
 import * as envelopeBudget from './envelope';
 import * as trackingBudget from './tracking';
+import { number } from './util';
 
 // How far ahead budget months are available. Planning past the minimum
 // keeps a few empty months after the latest allocation, up to a hard cap
@@ -162,7 +168,16 @@ export async function reseedSumAmounts(months: string[]): Promise<string[]> {
         continue;
       }
 
-      sheet.get().load(name, sums.get(`${dbMonth}-${cat.id}`) || 0);
+      // The cell adds what credit card payment tracking keeps in the
+      // category's activity cell, if anything.
+      const activity = number(
+        sheet
+          .get()
+          .getCellValueLoose(sheetName, creditCardActivityCell(cat.id)),
+      );
+      sheet
+        .get()
+        .load(name, (sums.get(`${dbMonth}-${cat.id}`) || 0) + activity);
       seededCells.push(name);
     }
   }
@@ -173,7 +188,11 @@ export async function reseedSumAmounts(months: string[]): Promise<string[]> {
 export function createCategory(cat, sheetName, prevSheetName, start, end) {
   sheet.get().createDynamic(sheetName, 'sum-amount-' + cat.id, {
     initialValue: 0,
-    run: () => {
+    // Credit card payment tracking makes the category's activity cell a
+    // dependency once it holds something (see credit-card-payments.ts);
+    // until then there is no argument. Spreadsheet dependency values are
+    // untyped, so it is `unknown` and read with `number`.
+    run: (creditCardActivity?: unknown) => {
       // Making this sync is faster!
       const rows = db.runQuery<{ amount: number }>(
         `SELECT SUM(amount) as amount FROM v_transactions_internal_alive t
@@ -185,7 +204,7 @@ export function createCategory(cat, sheetName, prevSheetName, start, end) {
       );
       const row = rows[0];
       const amount = row ? row.amount : 0;
-      return amount || 0;
+      return (amount || 0) + number(creditCardActivity);
     },
   });
 
@@ -346,6 +365,8 @@ export function triggerBudgetChanges(oldValues, newValues) {
   } finally {
     sheet.endTransaction();
   }
+
+  onRowsChanged(oldValues, newValues);
 }
 
 export async function doTransfer(categoryIds, transferId) {
@@ -458,6 +479,10 @@ export async function createBudget(months) {
   if (seededCells.length > 0) {
     sheet.get().saveCachedCells(seededCells);
   }
+
+  // New months, a newly loaded budget or a budget type switch: credit card
+  // payment tracking works its cells out again.
+  onBudgetBuilt();
 
   // Wait for the spreadsheet to finish computing. Normally this won't
   // do anything (as values are cached) but on first run this need to

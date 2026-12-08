@@ -17,6 +17,8 @@ import * as budget from './base';
 import * as cleanupGroupActions from './cleanup-groups';
 import * as cleanupActions from './cleanup-template';
 import { storeNoteCleanups } from './cleanup-template-notes';
+import { getCreditCardPaymentSummaries } from './credit-card-payments';
+import { setCreditCardTracking } from './credit-card-tracking';
 import * as goalActions from './goal-template';
 import { sortCategories } from './sort-categories';
 import * as goalNoteActions from './template-notes';
@@ -70,9 +72,20 @@ export type BudgetHandlers = {
   'budget/store-note-cleanups': typeof storeNoteCleanups;
   'budget/render-note-templates': typeof goalNoteActions.unparse;
   'budget/create-cleanup-group': typeof cleanupGroupActions.createCleanupGroup;
+  'budget/credit-card-payment-summaries': typeof getCreditCardPaymentSummaries;
+  'budget/set-credit-card-tracking': typeof setCreditCardTracking;
 };
 
 export const app = createApp<BudgetHandlers>();
+
+app.method(
+  'budget/credit-card-payment-summaries',
+  getCreditCardPaymentSummaries,
+);
+app.method(
+  'budget/set-credit-card-tracking',
+  mutator(undoable(setCreditCardTracking)),
+);
 
 app.method('budget/budget-amount', mutator(undoable(actions.setBudget)));
 app.method(

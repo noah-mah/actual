@@ -43,6 +43,7 @@ import { FiltersStack } from '#components/filters/FiltersStack';
 import type { SavedFilter } from '#components/filters/SavedFilterMenuButton';
 import { NotesButton } from '#components/NotesButton';
 import { SelectedTransactionsButton } from '#components/transactions/SelectedTransactionsButton';
+import { useCreditCardTracking } from '#hooks/useCreditCardTracking';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocale } from '#hooks/useLocale';
@@ -758,11 +759,16 @@ function AccountMenu({
   const { t } = useTranslation();
   const syncServerStatus = useSyncServerStatus();
   const newSidebarUIEnabled = useFeatureFlag('newSidebarUI');
+  const creditCard = useCreditCardTracking(account);
 
   return (
     <Menu
       slot="close"
       onMenuSelect={item => {
+        if (item === 'toggle-credit-card') {
+          void creditCard.setTracked(!creditCard.isTracked);
+          return;
+        }
         onMenuSelect(item);
       }}
       items={[
@@ -799,6 +805,16 @@ function AccountMenu({
             : t('Show reconciled transactions'),
         },
         { name: 'export', text: t('Export') },
+        ...(creditCard.canTrack || creditCard.isTracked
+          ? [
+              {
+                name: 'toggle-credit-card',
+                text: creditCard.isTracked
+                  ? t('Stop tracking as a credit card')
+                  : t('Track as a credit card'),
+              } as const,
+            ]
+          : []),
         ...(account && !account.closed
           ? canSync
             ? [

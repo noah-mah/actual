@@ -6,6 +6,7 @@ import * as monthUtils from '#shared/months';
 import { safeNumber } from '#shared/util';
 
 import { createCategory as createCategoryFromBase } from './base';
+import { OVERSPENT_ADJUSTMENT_CELL } from './credit-card-payments';
 import { flatten2, number, sumAmounts, unflatten2 } from './util';
 
 function getBlankSheet(months) {
@@ -26,6 +27,7 @@ function createBlankMonth(categories, sheetName, months) {
   sheet.get().createStatic(sheetName, 'is-blank', true);
   sheet.get().createStatic(sheetName, 'to-budget', 0);
   sheet.get().createStatic(sheetName, 'buffered', 0);
+  sheet.get().createStatic(sheetName, OVERSPENT_ADJUSTMENT_CELL, 0);
 
   categories.forEach(cat => createBlankCategory(cat, months));
 }
@@ -126,15 +128,24 @@ export function createSummary(groups, categories, prevSheetName, sheetName) {
       safeNumber(number(income) + number(fromLastMonth)),
   });
 
+  // Set by credit card payment tracking (see credit-card-payments.ts). Stays
+  // 0 unless the feature is on and an account is tracked as a credit card.
+  sheet.get().createStatic(sheetName, OVERSPENT_ADJUSTMENT_CELL, 0);
+
   sheet.get().createDynamic(sheetName, 'last-month-overspent', {
     initialValue: 0,
-    dependencies: flatten2(
-      expenseCategories.map(cat => [
-        `${prevSheetName}!leftover-${cat.id}`,
-        `${prevSheetName}!carryover-${cat.id}`,
-      ]),
-    ),
-    run: (...data) => {
+    // The adjustment must stay the first dependency: category dependencies
+    // are added and removed after it as categories change.
+    dependencies: [
+      `${prevSheetName}!${OVERSPENT_ADJUSTMENT_CELL}`,
+      ...flatten2<string>(
+        expenseCategories.map(cat => [
+          `${prevSheetName}!leftover-${cat.id}`,
+          `${prevSheetName}!carryover-${cat.id}`,
+        ]),
+      ),
+    ],
+    run: (creditCardAdjustment, ...data) => {
       data = unflatten2(data);
       return safeNumber(
         data.reduce((total, [leftover, carryover]) => {
@@ -142,7 +153,7 @@ export function createSummary(groups, categories, prevSheetName, sheetName) {
             return total;
           }
           return total + Math.min(0, number(leftover));
-        }, 0),
+        }, 0) + number(creditCardAdjustment),
       );
     },
   });

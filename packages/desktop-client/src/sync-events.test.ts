@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { budgetBoundsQueries } from './budget';
+import { mergeSyncedPrefs } from './prefs/prefsSlice';
 import type { AppStore } from './redux/store';
 import { dashboardQueries, reportQueries } from './reports';
 import { listenForSyncEvent } from './sync-events';
@@ -136,6 +137,33 @@ describe('listenForSyncEvent', () => {
     expect(invalidateQueries).not.toHaveBeenCalledWith({
       queryKey: reportQueries.lists(),
     });
+  });
+
+  it('refreshes credit card links when synced preferences change', async () => {
+    vi.spyOn(connection, 'send').mockImplementation((async (name: string) =>
+      name === 'preferences/get'
+        ? {
+            'credit-card-category-visa': 'untracked:cat',
+            dateFormat: 'yyyy-MM-dd',
+          }
+        : undefined) as unknown as typeof connection.send);
+    const { dispatch } = setup();
+
+    publishSyncEvent(appliedEvent(['preferences']));
+    await vi.waitFor(() =>
+      expect(dispatch).toHaveBeenCalledWith(
+        mergeSyncedPrefs({ 'credit-card-category-visa': 'untracked:cat' }),
+      ),
+    );
+  });
+
+  it('leaves credit card links alone when preferences did not change', () => {
+    const send = vi.spyOn(connection, 'send');
+    setup();
+
+    publishSyncEvent(appliedEvent(['transactions']));
+
+    expect(send).not.toHaveBeenCalledWith('preferences/get');
   });
 
   it.each([
