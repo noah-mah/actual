@@ -1,5 +1,6 @@
 import * as db from '#server/db';
 import * as sheet from '#server/sheet';
+import type { Spreadsheet } from '#server/spreadsheet/spreadsheet';
 import { resolveName } from '#server/spreadsheet/util';
 import { batchMessages } from '#server/sync';
 import {
@@ -42,12 +43,13 @@ import { number } from './util';
 // When a category is overspent with both cash and credit, the overspending
 // is counted against the cash spending first, matching YNAB.
 //
-// How this fits into the spreadsheet:
-// - The payment category's `sum-amount` (its "Spent" column) adds the
-//   funded spending minus payments worked out here (see base.ts), so its
-//   balance and overspending follow the usual rules.
-// - Income categories leave out tracked cards' starting balances (see
-//   getStartingDebtFilter).
+// How this fits into the spreadsheet (base.ts only calls onBudgetBuilt and
+// onRowsChanged):
+// - Each category's `sum-amount` adds its activity cell (see
+//   creditCardActivityCell): funded spending minus payments for a payment
+//   category, so its balance and overspending follow the usual rules, and
+//   tracked cards' starting balances for an income category, which cancels
+//   them out of To Budget.
 // - Each month's static `credit-card-overspent-adjustment` cell gives credit
 //   overspending back to the following month's `last-month-overspent`
 //   (see envelope.ts).
@@ -383,6 +385,9 @@ function loadMonthInputs(
   inputs: CreditCardMonthInput[];
   balances: CategoryBalances[];
   startBalances: Record<string, number>;
+  // Per month, in order: starting debt on the cards per income category, as
+  // a positive amount.
+  startingDebt: Array<Record<string, number>>;
 } {
   const cardIds = trackedCards.map(card => card.accountId);
   const cardSet = new Set(cardIds);
@@ -456,6 +461,27 @@ function loadMonthInputs(
     true,
   );
 
+  // Starting balances owed on the cards (money owed before the card was
+  // added), per income category. Must match the filters of the `sum-amount`
+  // cells in base.ts.
+  const startingDebtRows = db.runQuery<{
+    category: string;
+    month: number;
+    amount: number;
+  }>(
+    `SELECT t.category AS category, t.date / 100 AS month,
+            SUM(t.amount) AS amount
+       FROM v_transactions_internal_alive t
+       JOIN categories c ON c.id = t.category
+      WHERE t.date >= ? AND t.date <= ?
+        AND c.is_income = 1 AND t.starting_balance_flag = 1 AND t.amount < 0
+        AND +t.account IN (${placeholders})
+      GROUP BY t.category, t.date / 100`,
+    [rangeStart, rangeEnd, ...cardIds],
+    true,
+  );
+  const startingDebtByMonth = groupByMonth(startingDebtRows);
+
   // Recalculating from the first month: count anything before it too.
   const startBalances = { ...start.cardBalances };
   if (months[0] === getCreatedMonths()[0]) {
@@ -483,6 +509,7 @@ function loadMonthInputs(
   const prevCarryover = new Map(start.balances.carryover);
   const spreadsheet = sheet.get();
   const balances: CategoryBalances[] = [];
+  const startingDebt: Array<Record<string, number>> = [];
 
   const inputs = months.map(month => {
     const key = dbMonth(month);
@@ -554,6 +581,11 @@ function loadMonthInputs(
     for (const row of balanceChangesByMonth.get(key) ?? []) {
       monthBalanceChanges[row.account] = row.amount;
     }
+    const monthStartingDebt: Record<string, number> = {};
+    for (const row of startingDebtByMonth.get(key) ?? []) {
+      monthStartingDebt[row.category] = -row.amount;
+    }
+    startingDebt.push(monthStartingDebt);
 
     return {
       month,
@@ -564,7 +596,7 @@ function loadMonthInputs(
     };
   });
 
-  return { inputs, balances, startBalances };
+  return { inputs, balances, startBalances, startingDebt };
 }
 
 function groupByMonth<T extends { month: number }>(rows: T[]) {
@@ -589,18 +621,6 @@ function getExpenseCategoryIds(): string[] {
     .map(row => row.id);
 }
 
-function getIncomeCategoryIds(): string[] {
-  return db
-    .runQuery<{
-      id: string;
-    }>(
-      'SELECT id FROM categories WHERE is_income = 1 AND tombstone = 0',
-      [],
-      true,
-    )
-    .map(row => row.id);
-}
-
 // The results of the last calculation, kept so that a change only
 // recalculates its own month and the months after it. Each month depends
 // only on the months before it, so the state at the end of the month before
@@ -616,16 +636,50 @@ type Cache = {
   states: Array<Record<string, CardState>>;
   results: Array<Record<string, CreditCardMonthResult>>;
   adjustments: number[];
+  startingDebt: Array<Record<string, number>>;
 };
 
-let cache: Cache | null = null;
-// The cards whose starting balances the income categories currently leave
-// out. Kept apart from the cache: it decides what the income categories'
-// `sum-amount` cells compute.
-let excludedStartingDebtCards: string[] = [];
-// Whether the spreadsheet might still hold values from tracking cards, so
-// that turning tracking off has something to clear.
-let spreadsheetMayHoldTrackingValues = true;
+// What this module keeps for one loaded budget's spreadsheet. A new
+// spreadsheet (another budget, or the same one loaded again) starts with
+// fresh state, so nothing has to be reset by hand.
+type State = {
+  cache: Cache | null;
+  // Activity cells holding something other than 0, by full cell name, so
+  // they can be put back to 0 when no longer needed.
+  activityCells: Set<string>;
+  // Whether the spreadsheet might still hold status or adjustment values,
+  // so that a pass without tracked cards has something to clear.
+  mayHoldValues: boolean;
+};
+
+const states = new WeakMap<Spreadsheet, State>();
+
+// The cell, per budget month and category, holding what this feature adds to
+// the category's `sum-amount`: funded spending minus payments for a payment
+// category, and the starting debt on tracked cards for an income category.
+// The `sum-amount` cell depends on it only once it holds something (see
+// writeActivity), so budgets without tracked cards gain no cells.
+export function creditCardActivityCell(categoryId: string) {
+  return `credit-card-activity-${categoryId}`;
+}
+
+const ACTIVITY_CELL_MARKER = '!credit-card-activity-';
+
+function getState(spreadsheet: Spreadsheet): State {
+  let state = states.get(spreadsheet);
+  if (!state) {
+    // Activity cells may come back from the spreadsheet's saved cache.
+    const activityCells = new Set<string>();
+    for (const [name, node] of spreadsheet.getNodes()) {
+      if (name.includes(ACTIVITY_CELL_MARKER) && number(node.value) !== 0) {
+        activityCells.add(name);
+      }
+    }
+    state = { cache: null, activityCells, mayHoldValues: true };
+    states.set(spreadsheet, state);
+  }
+  return state;
+}
 
 function cacheKey(trackedCards: TrackedCard[], months: string[]) {
   return JSON.stringify([trackedCards, months, getExpenseCategoryIds()]);
@@ -634,14 +688,15 @@ function cacheKey(trackedCards: TrackedCard[], months: string[]) {
 // Brings the cache up to date, recalculating from `fromMonth` onwards, or
 // every month when `fromMonth` is omitted or the cache can't be reused.
 // Returns the months whose results were recalculated.
-function refreshCache(fromMonth?: string): string[] {
+function refreshCache(state: State, fromMonth?: string): string[] {
   const trackedCards = getTrackedCards();
   const months = getCreatedMonths();
   if (trackedCards.length === 0 || months.length === 0) {
-    cache = null;
+    state.cache = null;
     return months;
   }
 
+  const cache = state.cache;
   const key = cacheKey(trackedCards, months);
   const canReuse = cache?.key === key;
   let startIndex = 0;
@@ -656,13 +711,13 @@ function refreshCache(fromMonth?: string): string[] {
   const previous = startIndex > 0 && canReuse ? cache : null;
   const prevStates = previous ? previous.states[startIndex - 1] : {};
   const cardBalances: Record<string, number> = {};
-  for (const [id, state] of Object.entries(prevStates)) {
-    cardBalances[id] = state.balance;
+  for (const [id, cardState] of Object.entries(prevStates)) {
+    cardBalances[id] = cardState.balance;
   }
 
   const monthsToCompute = months.slice(startIndex);
   const cardIds = trackedCards.map(card => card.accountId);
-  const { inputs, balances, startBalances } = loadMonthInputs(
+  const { inputs, balances, startBalances, startingDebt } = loadMonthInputs(
     trackedCards,
     monthsToCompute,
     {
@@ -690,7 +745,7 @@ function refreshCache(fromMonth?: string): string[] {
     return byCard;
   });
   const keep = previous ? startIndex : 0;
-  cache = {
+  state.cache = {
     key,
     trackedCards,
     months,
@@ -702,70 +757,15 @@ function refreshCache(fromMonth?: string): string[] {
       ...(previous?.adjustments.slice(0, keep) ?? []),
       ...monthsToCompute.map(month => computed.adjustments[month]),
     ],
+    startingDebt: [
+      ...(previous?.startingDebt.slice(0, keep) ?? []),
+      ...startingDebt,
+    ],
   };
   return monthsToCompute;
 }
 
-// Forgets the cached results, so the next update recalculates every month.
-export function resetCreditCardCache() {
-  cache = null;
-  spreadsheetMayHoldTrackingValues = true;
-  // The budget may have been rebuilt from scratch, with income cells
-  // computed without leaving starting debt out. Forgetting which cards are
-  // left out makes the next update recompute them.
-  excludedStartingDebtCards = [];
-}
-
-// The part of a payment category's "Spent" worked out here: funded spending
-// minus payments. 0 for any other category.
-export function getPaymentCategoryActivity(
-  categoryId: string,
-  month: string,
-): number {
-  if (!cache) {
-    return 0;
-  }
-  const card = cache.trackedCards.find(c => c.categoryId === categoryId);
-  const index = cache.monthIndex.get(month);
-  if (!card || index === undefined) {
-    return 0;
-  }
-  const result = cache.results[index][card.accountId];
-  return result.funded - result.payments;
-}
-
-// Whether credit card payment tracking changes what a category's
-// `sum-amount` holds, so it can't be seeded from a plain grouped query.
-export function isCreditCardAffectedCategory(
-  categoryId: string,
-  isIncome: boolean,
-): boolean {
-  if (isIncome) {
-    return excludedStartingDebtCards.length > 0;
-  }
-  return !!cache?.trackedCards.some(card => card.categoryId === categoryId);
-}
-
-// A condition, with its parameters, to add to an income category's
-// `sum-amount` query so that tracked cards' starting balances (money already
-// owed when the card was added) don't come out of To Budget. The query has
-// to name the transaction `t`.
-export function getStartingDebtFilter(): { sql: string; params: string[] } {
-  const cardIds = excludedStartingDebtCards;
-  if (cardIds.length === 0) {
-    return { sql: '', params: [] };
-  }
-  return {
-    sql: `AND NOT (t.starting_balance_flag = 1 AND t.amount < 0
-      AND t.account IN (${cardIds.map(() => '?').join(', ')}))`,
-    params: cardIds,
-  };
-}
-
-function getPaymentStatuses(index: number): string {
-  if (!cache) {
-    return '';
-  }
+function getPaymentStatuses(cache: Cache, index: number): string {
   const status: CreditCardPaymentStatuses = {};
   for (const { accountId, categoryId } of cache.trackedCards) {
     const result = cache.results[index][accountId];
@@ -778,27 +778,68 @@ function getPaymentStatuses(index: number): string {
   return serializePaymentStatuses(status);
 }
 
+// Every activity cell that should hold something in the given months, by
+// full cell name.
+function getActivityValues(
+  cache: Cache | null,
+  months: string[],
+): Map<string, { sheetName: string; categoryId: string; value: number }> {
+  const values = new Map<
+    string,
+    { sheetName: string; categoryId: string; value: number }
+  >();
+  if (!cache) {
+    return values;
+  }
+  const add = (month: string, categoryId: string, value: number) => {
+    if (value === 0) {
+      return;
+    }
+    const sheetName = monthUtils.sheetForMonth(month);
+    const name = resolveName(sheetName, creditCardActivityCell(categoryId));
+    const total = (values.get(name)?.value ?? 0) + value;
+    values.set(name, { sheetName, categoryId, value: total });
+  };
+  for (const month of months) {
+    const index = cache.monthIndex.get(month);
+    if (index === undefined) {
+      continue;
+    }
+    for (const { accountId, categoryId } of cache.trackedCards) {
+      const result = cache.results[index][accountId];
+      add(month, categoryId, result.funded - result.payments);
+    }
+    for (const [categoryId, amount] of Object.entries(
+      cache.startingDebt[index],
+    )) {
+      add(month, categoryId, amount);
+    }
+  }
+  return values;
+}
+
 // Brings the spreadsheet up to date for `fromMonth` and every later month
 // (every month when `fromMonth` is omitted). Without tracked cards every
 // cell this feature touches goes back to what it would be without it.
-export function updateCreditCardAdjustments(fromMonth?: string): string[] {
-  const spreadsheet = sheet.get();
-  if (!spreadsheet) {
-    return [];
-  }
-
-  const previousCards = cache?.trackedCards ?? [];
-  const months = refreshCache(fromMonth);
+// `rewrite` writes every activity cell even when it already holds the right
+// value, so the cells depending on it are recalculated: after a rebuild they
+// may hold plain sums seeded without it.
+function update(
+  spreadsheet: Spreadsheet,
+  fromMonth: string | undefined,
+  { rewrite }: { rewrite: boolean },
+): string[] {
+  const state = getState(spreadsheet);
+  const months = refreshCache(state, fromMonth);
+  const cache = state.cache;
   if (!cache) {
-    if (!spreadsheetMayHoldTrackingValues) {
+    if (!state.mayHoldValues && state.activityCells.size === 0) {
       return [];
     }
-    spreadsheetMayHoldTrackingValues = false;
+    state.mayHoldValues = false;
   } else {
-    spreadsheetMayHoldTrackingValues = true;
+    state.mayHoldValues = true;
   }
-  const current = cache;
-  const trackedCards = current?.trackedCards ?? [];
 
   // A cell that doesn't exist yet counts as holding its default, so budgets
   // without tracked cards don't gain cells.
@@ -814,49 +855,59 @@ export function updateCreditCardAdjustments(fromMonth?: string): string[] {
       spreadsheet.set(name, value);
     }
   };
-  const recompute = (name: string) => {
-    if (spreadsheet.hasCell(name)) {
-      spreadsheet.recompute(name);
-    }
-  };
 
   sheet.startTransaction();
   try {
+    const sheetNames = new Set<string>();
     for (const month of months) {
       const sheetName = monthUtils.sheetForMonth(month);
+      sheetNames.add(sheetName);
       if (!spreadsheet.hasCell(resolveName(sheetName, 'to-budget'))) {
         continue;
       }
-      const index = current?.monthIndex.get(month);
+      const index = cache?.monthIndex.get(month);
       setIfChanged(
         resolveName(sheetName, OVERSPENT_ADJUSTMENT_CELL),
-        current && index !== undefined ? current.adjustments[index] : 0,
+        cache && index !== undefined ? cache.adjustments[index] : 0,
         0,
       );
       setIfChanged(
         resolveName(sheetName, CREDIT_CARD_PAYMENT_STATUS_CELL),
-        index !== undefined ? getPaymentStatuses(index) : '',
+        cache && index !== undefined ? getPaymentStatuses(cache, index) : '',
         '',
       );
-
-      // Payment categories' "Spent" comes from the results above. Cards
-      // that stopped being tracked go back to their own transactions.
-      for (const { categoryId } of [...trackedCards, ...previousCards]) {
-        recompute(resolveName(sheetName, `sum-amount-${categoryId}`));
-      }
     }
 
-    // Changing which cards are tracked changes which starting balances
-    // count as income, in every month.
-    const cardIds = trackedCards.map(card => card.accountId);
-    if (JSON.stringify(cardIds) !== JSON.stringify(excludedStartingDebtCards)) {
-      excludedStartingDebtCards = cardIds;
-      const incomeCategories = getIncomeCategoryIds();
-      for (const month of getCreatedMonths()) {
-        const sheetName = monthUtils.sheetForMonth(month);
-        for (const id of incomeCategories) {
-          recompute(resolveName(sheetName, `sum-amount-${id}`));
+    const activity = getActivityValues(cache, months);
+    for (const [name, { sheetName, categoryId, value }] of activity) {
+      const sumAmount = `sum-amount-${categoryId}`;
+      if (!spreadsheet.hasCell(resolveName(sheetName, sumAmount))) {
+        continue;
+      }
+      if (
+        rewrite ||
+        spreadsheet.getCellValueLoose(
+          sheetName,
+          creditCardActivityCell(categoryId),
+        ) !== value
+      ) {
+        spreadsheet.set(name, value);
+      }
+      // Adding the dependency recalculates the cell when it is new.
+      spreadsheet.addDependencies(sheetName, sumAmount, [
+        creditCardActivityCell(categoryId),
+      ]);
+      state.activityCells.add(name);
+    }
+
+    // Cells that held something in these months but no longer should.
+    for (const name of state.activityCells) {
+      const sheetName = name.slice(0, name.indexOf('!'));
+      if (sheetNames.has(sheetName) && !activity.has(name)) {
+        if (spreadsheet.hasCell(name)) {
+          spreadsheet.set(name, 0);
         }
+        state.activityCells.delete(name);
       }
     }
   } finally {
@@ -865,16 +916,33 @@ export function updateCreditCardAdjustments(fromMonth?: string): string[] {
   return months;
 }
 
-// Recalculates every month if the cached results no longer match the budget
-// (another budget, new months, or a tracking change that skipped the change
-// hook), and does nothing otherwise. Returns the months recalculated.
-export function ensureCreditCardAdjustments(): string[] {
-  const trackedCards = getTrackedCards();
-  const isUpToDate =
-    trackedCards.length === 0
-      ? !cache && !spreadsheetMayHoldTrackingValues
-      : cache?.key === cacheKey(trackedCards, getCreatedMonths());
-  return isUpToDate ? [] : updateCreditCardAdjustments();
+// Call after budget months were created or rebuilt: new months, a budget
+// loaded or switched to another budget type, or a rebuilt cache. Works out
+// every month from scratch and writes every cell this feature owns. Returns
+// the months recalculated.
+export function onBudgetBuilt(): string[] {
+  const spreadsheet = sheet.get();
+  if (!spreadsheet) {
+    return [];
+  }
+  // Cells may have been created or deleted since the state was built.
+  states.delete(spreadsheet);
+  return update(spreadsheet, undefined, { rewrite: true });
+}
+
+// Call after database changes were applied, with the old and new rows per
+// table. Recalculates from the earliest month the changes can affect.
+// Returns the months recalculated.
+export function onRowsChanged(
+  oldValues: ChangedRows,
+  newValues: ChangedRows,
+): string[] {
+  const spreadsheet = sheet.get();
+  const change = getChangeStart(oldValues, newValues);
+  if (!spreadsheet || !change) {
+    return [];
+  }
+  return update(spreadsheet, change.fromMonth, { rewrite: false });
 }
 
 // The changed rows `triggerBudgetChanges` receives, per table. They come
@@ -906,7 +974,7 @@ function monthOfDbMonth(month: unknown): string | null {
 // Works out which months a batch of database changes can affect: from
 // `fromMonth` onwards, every month when `fromMonth` is missing, or none when
 // it returns null.
-export function getCreditCardChangeStart(
+function getChangeStart(
   oldValues: ChangedRows,
   newValues: ChangedRows,
 ): { fromMonth?: string } | null {
@@ -981,23 +1049,26 @@ export type CreditCardPaymentSummary = {
 export async function getCreditCardPaymentSummaries(): Promise<
   CreditCardPaymentSummary[]
 > {
+  const spreadsheet = sheet.get();
   const trackedCards = getTrackedCards();
-  if (trackedCards.length === 0) {
+  if (!spreadsheet || trackedCards.length === 0) {
     return [];
   }
   // Every change keeps the cache up to date, so this normally reuses it.
-  ensureCreditCardAdjustments();
-  const current = cache;
-  if (!current) {
+  const state = getState(spreadsheet);
+  if (state.cache?.key !== cacheKey(trackedCards, getCreatedMonths())) {
+    update(spreadsheet, undefined, { rewrite: false });
+  }
+  const cache = state.cache;
+  if (!cache) {
     return [];
   }
 
   const currentMonth = monthUtils.currentMonth();
   // The last month up to the current one (months are sorted).
-  const latest =
-    current.months.filter(month => month <= currentMonth).length - 1;
-  return current.trackedCards.map(({ accountId }) => {
-    const result = latest === -1 ? null : current.results[latest][accountId];
+  const latest = cache.months.filter(month => month <= currentMonth).length - 1;
+  return cache.trackedCards.map(({ accountId }) => {
+    const result = latest === -1 ? null : cache.results[latest][accountId];
     return {
       accountId,
       available: result?.available ?? 0,

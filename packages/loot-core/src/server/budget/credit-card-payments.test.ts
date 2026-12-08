@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import * as db from '#server/db';
+import { handlers } from '#server/main';
+import { runHandler } from '#server/mutators';
 import * as sheet from '#server/sheet';
 
 import { setBudget, setCategoryCarryover } from './actions';
 import * as budget from './base';
 import {
   computeCreditCardPayments,
-  ensureCreditCardAdjustments,
   getCreditCardPaymentSummaries,
-  resetCreditCardCache,
+  onBudgetBuilt,
   setCreditCardTracking,
   splitCategoryActivity,
-  updateCreditCardAdjustments,
 } from './credit-card-payments';
 
 describe('splitCategoryActivity', () => {
@@ -498,8 +498,8 @@ describe('credit card payments in the budget', () => {
     });
     const incremental = await read();
 
-    resetCreditCardCache();
-    updateCreditCardAdjustments();
+    // Working every month out from scratch gives the same results.
+    onBudgetBuilt();
     await sheet.waitOnSpreadsheet();
 
     expect(incremental).toEqual(await read());
@@ -545,30 +545,36 @@ describe('credit card payments in the budget', () => {
     expect(categoryId).toBe(paymentCategory);
   });
 
-  it('adds no status cells to budgets without tracked cards', async () => {
+  it('adds no cells to budgets without tracked cards', async () => {
     await setup({ trackVisa: false });
     await addJanuaryActivity();
     await sheet.waitOnSpreadsheet();
 
-    expect(sheet.get().hasCell('budget202401!credit-card-payment-status')).toBe(
-      false,
+    const featureCells = [...sheet.get().getNodes().keys()].filter(
+      name =>
+        name.includes('!credit-card-') &&
+        // A stable dependency of last-month-overspent in every month
+        !name.endsWith('!credit-card-overspent-adjustment'),
     );
+    expect(featureCells).toEqual([]);
   });
 
-  it('leaves starting debt out of income again after a cold rebuild', async () => {
+  it('keeps starting debt out of income when the budget cache is reset', async () => {
     await setup();
     await addStartingDebt();
+    await addJanuaryActivity();
     await sheet.waitOnSpreadsheet();
     expect(cell('2024-01', 'total-income')).toBe(0);
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(6000);
 
-    // A cold build seeds spend totals from a plain query, which includes
-    // the starting debt, then starts the credit card results over.
-    sheet.get().load('budget202401!sum-amount-income', -5000);
-    resetCreditCardCache();
-    updateCreditCardAdjustments();
+    // Resetting the cache seeds spend totals from a plain grouped query,
+    // which knows nothing about credit cards.
+    await runHandler(handlers['reset-budget-cache']);
     await sheet.waitOnSpreadsheet();
 
-    expect(cell('2024-01', 'sum-amount-income')).toBe(0);
+    expect(cell('2024-01', 'total-income')).toBe(0);
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(6000);
+    expect(status('2024-01')).toMatchObject({ owed: 12000, underfunded: 6000 });
   });
 
   it('does not count rollover overspending on the card twice', async () => {
@@ -589,34 +595,97 @@ describe('credit card payments in the budget', () => {
     expect(cell('2024-02', 'last-month-overspent')).toBe(0);
   });
 
-  it('only recalculates when the cached results are stale', async () => {
+  it('only recalculates when the budget is built', async () => {
     await setup();
     await addJanuaryActivity();
+    // Creates the months the app keeps around the transactions.
     await budget.createAllBudgets();
     await sheet.waitOnSpreadsheet();
-    expect(ensureCreditCardAdjustments()).toEqual([]);
     expect(status('2024-01')).toMatchObject({ owed: 7000 });
 
     // Change a card transaction behind the change hook's back, so that only
-    // a full recalculation would notice.
+    // working every month out again would notice.
     db.runQuery(
       'UPDATE transactions SET amount = -5000 WHERE acct = ? AND amount = -4000',
       ['visa'],
     );
 
     // The app calls createAllBudgets after edits. With its months already
-    // there, it keeps the cached results.
+    // there, credit card payments are left alone.
     await budget.createAllBudgets();
     await sheet.waitOnSpreadsheet();
     expect(status('2024-01')).toMatchObject({ owed: 7000 });
 
-    // Stale results are recalculated for every month.
-    resetCreditCardCache();
-    expect(ensureCreditCardAdjustments()).toEqual(
+    // Building the budget works every month out again.
+    expect(onBudgetBuilt()).toEqual(
       [...sheet.get().meta().createdMonths].sort(),
     );
     await sheet.waitOnSpreadsheet();
     expect(status('2024-01')).toMatchObject({ owed: 8000 });
+  });
+
+  it('recalculates only from the month that changed', async () => {
+    await setup();
+    await addJanuaryActivity();
+    await sheet.waitOnSpreadsheet();
+    expect(status('2024-01')).toMatchObject({ owed: 7000 });
+
+    // A change behind the change hook's back in January...
+    db.runQuery(
+      'UPDATE transactions SET amount = -5000 WHERE acct = ? AND amount = -4000',
+      ['visa'],
+    );
+    // ...stays unnoticed when a March edit recalculates from March.
+    await db.insertTransaction({
+      date: '2024-03-03',
+      amount: -800,
+      account: 'visa',
+      category: 'food',
+    });
+    await sheet.waitOnSpreadsheet();
+
+    expect(status('2024-01')).toMatchObject({ owed: 7000 });
+    expect(status('2024-02')).toMatchObject({ owed: 7000 });
+    expect(status('2024-03')).toMatchObject({ owed: 7800 });
+  });
+
+  it('keeps payment activity when the budget is loaded again', async () => {
+    await setup();
+    await addJanuaryActivity();
+    await sheet.waitOnSpreadsheet();
+
+    await sheet.loadSpreadsheet(db);
+    await budget.createBudget(['2024-01', '2024-02', '2024-03']);
+    await sheet.waitOnSpreadsheet();
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(6000);
+
+    // Recalculating the cell for its own transactions keeps the activity.
+    await db.insertTransaction({
+      date: '2024-01-20',
+      amount: -100,
+      account: 'checking',
+      category: paymentCategory,
+    });
+    await sheet.waitOnSpreadsheet();
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(5900);
+  });
+
+  it('keeps "Spent" right when switching budget type and back', async () => {
+    await setup();
+    await addStartingDebt();
+    await addJanuaryActivity();
+    await sheet.waitOnSpreadsheet();
+
+    await budget.setType('tracking');
+    await sheet.waitOnSpreadsheet();
+    // Tracking budgets leave credit cards alone.
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(0);
+    expect(cell('2024-01', 'sum-amount-income')).toBe(-5000);
+
+    await budget.setType('envelope');
+    await sheet.waitOnSpreadsheet();
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(6000);
+    expect(cell('2024-01', 'sum-amount-income')).toBe(0);
   });
 
   it('keeps tracking a card after it is closed', async () => {
