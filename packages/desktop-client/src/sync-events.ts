@@ -1,5 +1,8 @@
 import { listen, send } from '@actual-app/core/platform/client/connection';
-import { CREDIT_CARD_PAYMENT_TABLES } from '@actual-app/core/shared/credit-cards';
+import {
+  isCreditCardLinkPref,
+  isCreditCardPaymentTable,
+} from '@actual-app/core/shared/credit-cards';
 import type { ServerEvents } from '@actual-app/core/types/server-events';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
@@ -20,7 +23,7 @@ import { pushModal } from './modals/modalsSlice';
 import { addNotification } from './notifications/notificationsSlice';
 import type { Notification } from './notifications/notificationsSlice';
 import { payeeQueries } from './payees';
-import { loadPrefs } from './prefs/prefsSlice';
+import { loadPrefs, mergeSyncedPrefs } from './prefs/prefsSlice';
 import type { AppStore } from './redux/store';
 import { dashboardQueries, reportQueries } from './reports';
 import { getUserData, signOut } from './users/usersSlice';
@@ -145,7 +148,23 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
         });
       }
 
-      if (tables.some(table => CREDIT_CARD_PAYMENT_TABLES.includes(table))) {
+      // Undo, or a change synced from another device, can start or stop
+      // tracking a card; the app only learns of its own changes otherwise.
+      if (tables.includes('preferences')) {
+        void send('preferences/get').then(prefs => {
+          store.dispatch(
+            mergeSyncedPrefs(
+              Object.fromEntries(
+                Object.entries(prefs).filter(([id]) =>
+                  isCreditCardLinkPref(id),
+                ),
+              ),
+            ),
+          );
+        });
+      }
+
+      if (tables.some(isCreditCardPaymentTable)) {
         void queryClient.invalidateQueries({
           queryKey: creditCardPaymentQueries.all(),
         });

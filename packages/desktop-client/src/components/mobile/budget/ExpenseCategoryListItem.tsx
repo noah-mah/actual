@@ -438,7 +438,7 @@ export function ExpenseCategoryListItem({
 
   const navigate = useNavigate();
   const paymentStatus = useCreditCardPaymentStatus(category?.id);
-  const onShowActivity = useCallback(() => {
+  const onShowActivity = () => {
     if (!category) {
       return;
     }
@@ -449,7 +449,7 @@ export function ExpenseCategoryListItem({
         ? `/accounts/${paymentStatus.accountId}`
         : `/categories/${category.id}?month=${month}`,
     );
-  }, [category, month, navigate, paymentStatus]);
+  };
 
   if (!category) {
     return null;

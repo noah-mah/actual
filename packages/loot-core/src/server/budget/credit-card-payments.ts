@@ -6,13 +6,14 @@ import {
   accountIdFromCreditCardLinkPref,
   CREDIT_CARD_LINK_PREF_PREFIX,
   CREDIT_CARD_PAYMENT_STATUS_CELL,
-  CREDIT_CARD_PAYMENT_TABLES,
   isCreditCardLinkPref,
+  isCreditCardPaymentTable,
   parseCreditCardLink,
   serializePaymentStatuses,
 } from '#shared/credit-cards';
 import type {
   CreditCardLink,
+  CreditCardPaymentStatus,
   CreditCardPaymentStatuses,
 } from '#shared/credit-cards';
 import * as monthUtils from '#shared/months';
@@ -765,7 +766,7 @@ function getChangeStart(
   };
 
   for (const [table, rows] of newValues) {
-    if (!CREDIT_CARD_PAYMENT_TABLES.includes(table)) {
+    if (!isCreditCardPaymentTable(table)) {
       continue;
     }
     const oldRows = oldValues.get(table);
@@ -806,7 +807,13 @@ function getChangeStart(
           break;
         case 'category_mapping':
           return {};
-        default:
+        default: {
+          // Every table in CREDIT_CARD_PAYMENT_TABLES needs a case above.
+          const unhandled: never = table;
+          throw new Error(
+            `No credit card change rule for ${String(unhandled)}`,
+          );
+        }
       }
     }
   }
@@ -814,15 +821,10 @@ function getChangeStart(
   return earliest === null ? null : { fromMonth: earliest };
 }
 
-export type CreditCardPaymentSummary = {
-  accountId: string;
-  // The payment category's balance at the end of the current month.
-  // Negative when more was paid than it held.
+// A card's status at the end of the current month, with the payment
+// category's balance (negative when more was paid than it held).
+export type CreditCardPaymentSummary = CreditCardPaymentStatus & {
   available: number;
-  // Amount owed on the card at the end of the current month.
-  owed: number;
-  // How much more needs to be set aside to pay off the card.
-  underfunded: number;
 };
 
 export async function getCreditCardPaymentSummaries(): Promise<

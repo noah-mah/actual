@@ -11,7 +11,16 @@ export const CREDIT_CARD_PAYMENT_TABLES = [
   'accounts',
   'categories',
   'category_mapping',
-];
+] as const;
+
+export type CreditCardPaymentTable =
+  (typeof CREDIT_CARD_PAYMENT_TABLES)[number];
+
+export function isCreditCardPaymentTable(
+  table: string,
+): table is CreditCardPaymentTable {
+  return CREDIT_CARD_PAYMENT_TABLES.some(name => name === table);
+}
 
 // The synced preferences linking credit cards to payment categories all
 // start with this, followed by the account id.
