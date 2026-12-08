@@ -8,21 +8,28 @@ import type { LucideProps } from 'lucide-react';
 
 export const OpenParenthesis = halfParenthesis(
   'open-parenthesis',
+  'OpenParenthesis',
   'M8 21s-4-3-4-9 4-9 4-9',
   '2 2 8 20',
 );
 
 export const CloseParenthesis = halfParenthesis(
   'close-parenthesis',
+  'CloseParenthesis',
   'M16 3s4 3 4 9-4 9-4 9',
   '14 2 8 20',
 );
 
-function halfParenthesis(name: string, d: string, viewBox: string) {
+function halfParenthesis(
+  name: string,
+  displayName: string,
+  d: string,
+  viewBox: string,
+) {
   const Glyph = createLucideIcon(name, [['path', { d, key: name }]]);
   function HalfParenthesis(props: LucideProps) {
     return <Glyph viewBox={viewBox} nonScalingStroke {...props} />;
   }
-  HalfParenthesis.displayName = name;
+  HalfParenthesis.displayName = displayName;
   return HalfParenthesis;
 }

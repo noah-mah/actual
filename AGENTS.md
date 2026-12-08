@@ -449,7 +449,9 @@ Icons come from `lucide-react`. Each `Svg*` export in
 `packages/component-library/src/icons/v0`, `v1` and `v2` is a
 `createIcon(LucideGlyph)` line in that set's `index.ts`, so callers keep their
 old import paths and names. To add or change an icon, pick a Lucide glyph and
-add or edit that line. There is no icon generator.
+add or edit that line. The spinner (`icons/Loading.ts`) and the two
+parenthesis halves (`icons/parentheses.tsx`) are the exceptions. There is no
+icon generator.
 
 ## Troubleshooting
 
