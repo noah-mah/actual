@@ -719,4 +719,41 @@ describe('credit card payments in the budget', () => {
       ]),
     ).toBeNull();
   });
+
+  it('gives two cards with the same name their own payment categories', async () => {
+    await setup();
+    await db.insertAccount({ id: 'visa2', name: 'Visa', offbudget: 0 });
+    const { categoryId } = await setCreditCardTracking({
+      accountId: 'visa2',
+      enabled: true,
+      groupName: GROUP_NAME,
+    });
+    const secondCategory = categoryId ?? '';
+    expect(secondCategory).not.toBe(paymentCategory);
+    expect(
+      await db.first('SELECT name FROM categories WHERE id = ?', [
+        secondCategory,
+      ]),
+    ).toEqual({ name: 'Visa (2)' });
+
+    await setBudget({ category: 'food', month: '2024-01', amount: 10000 });
+    await db.insertTransaction({
+      date: '2024-01-05',
+      amount: -4000,
+      account: 'visa2',
+      category: 'food',
+    });
+    await sheet.waitOnSpreadsheet();
+
+    expect(cell('2024-01', `sum-amount-${paymentCategory}`)).toBe(0);
+    expect(cell('2024-01', `sum-amount-${secondCategory}`)).toBe(4000);
+    const statuses = JSON.parse(
+      String(cell('2024-01', 'credit-card-payment-status')),
+    );
+    expect(statuses[paymentCategory]).toMatchObject({ accountId: 'visa' });
+    expect(statuses[secondCategory]).toMatchObject({
+      accountId: 'visa2',
+      owed: 4000,
+    });
+  });
 });

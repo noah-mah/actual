@@ -1,7 +1,7 @@
 import * as db from '#server/db';
 import * as sheet from '#server/sheet';
 import type { Spreadsheet } from '#server/spreadsheet/spreadsheet';
-import { resolveName } from '#server/spreadsheet/util';
+import { resolveName, unresolveName } from '#server/spreadsheet/util';
 import { batchMessages } from '#server/sync';
 import {
   accountIdFromCreditCardLinkPref,
@@ -43,8 +43,9 @@ import { number } from './util';
 // When a category is overspent with both cash and credit, the overspending
 // is counted against the cash spending first, matching YNAB.
 //
-// How this fits into the spreadsheet (base.ts only calls onBudgetBuilt and
-// onRowsChanged):
+// How this fits into the spreadsheet (the budget calls only onBudgetBuilt,
+// from budget creation in base.ts and from resetting the budget cache in
+// budgetfiles/app.ts, and onRowsChanged, from base.ts):
 // - Each category's `sum-amount` adds its activity cell (see
 //   creditCardActivityCell): funded spending minus payments for a payment
 //   category, so its balance and overspending follow the usual rules, and
@@ -658,12 +659,19 @@ const states = new WeakMap<Spreadsheet, State>();
 // the category's `sum-amount`: funded spending minus payments for a payment
 // category, and the starting debt on tracked cards for an income category.
 // The `sum-amount` cell depends on it only once it holds something (see
-// writeActivity), so budgets without tracked cards gain no cells.
+// update), so budgets without tracked cards gain no cells.
+const ACTIVITY_CELL_PREFIX = 'credit-card-activity-';
+
 export function creditCardActivityCell(categoryId: string) {
-  return `credit-card-activity-${categoryId}`;
+  return `${ACTIVITY_CELL_PREFIX}${categoryId}`;
 }
 
-const ACTIVITY_CELL_MARKER = '!credit-card-activity-';
+// An activity cell's value, with where it lives.
+type ActivityCellValue = {
+  sheetName: string;
+  categoryId: string;
+  value: number;
+};
 
 function getState(spreadsheet: Spreadsheet): State {
   let state = states.get(spreadsheet);
@@ -671,7 +679,10 @@ function getState(spreadsheet: Spreadsheet): State {
     // Activity cells may come back from the spreadsheet's saved cache.
     const activityCells = new Set<string>();
     for (const [name, node] of spreadsheet.getNodes()) {
-      if (name.includes(ACTIVITY_CELL_MARKER) && number(node.value) !== 0) {
+      if (
+        unresolveName(name).name.startsWith(ACTIVITY_CELL_PREFIX) &&
+        number(node.value) !== 0
+      ) {
         activityCells.add(name);
       }
     }
@@ -783,11 +794,8 @@ function getPaymentStatuses(cache: Cache, index: number): string {
 function getActivityValues(
   cache: Cache | null,
   months: string[],
-): Map<string, { sheetName: string; categoryId: string; value: number }> {
-  const values = new Map<
-    string,
-    { sheetName: string; categoryId: string; value: number }
-  >();
+): Map<string, ActivityCellValue> {
+  const values = new Map<string, ActivityCellValue>();
   if (!cache) {
     return values;
   }
@@ -902,8 +910,8 @@ function update(
 
     // Cells that held something in these months but no longer should.
     for (const name of state.activityCells) {
-      const sheetName = name.slice(0, name.indexOf('!'));
-      if (sheetNames.has(sheetName) && !activity.has(name)) {
+      const { sheet: sheetName } = unresolveName(name);
+      if (sheetName && sheetNames.has(sheetName) && !activity.has(name)) {
         if (spreadsheet.hasCell(name)) {
           spreadsheet.set(name, 0);
         }
@@ -1118,6 +1126,40 @@ async function getOrCreatePaymentGroup(groupName: string): Promise<string> {
   return id;
 }
 
+// The payment category for a card that has none: an unlinked category with
+// the card's name in the payment group (people copying YNAB by hand often
+// have one), or a new one. A category another card uses is never shared;
+// a card with the same name as another gets "Name (2)" and so on.
+async function getOrCreateCardCategory(
+  groupId: string,
+  cardName: string,
+  accountId: string,
+): Promise<string> {
+  const usedByOtherCards = new Set(
+    getCreditCardLinks()
+      .filter(link => link.accountId !== accountId)
+      .map(link => link.categoryId),
+  );
+  const existing = await db.all<{ id: string; name: string }>(
+    'SELECT id, name FROM categories WHERE cat_group = ? AND tombstone = 0',
+    [groupId],
+  );
+  const byName = new Map(
+    existing.map(category => [category.name.toUpperCase(), category.id]),
+  );
+
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? cardName : `${cardName} (${n})`;
+    const id = byName.get(name.toUpperCase());
+    if (id === undefined) {
+      return db.insertCategory({ name, cat_group: groupId });
+    }
+    if (!usedByOtherCards.has(id)) {
+      return id;
+    }
+  }
+}
+
 // Starts or stops tracking an account as a credit card. Starting gives the
 // card a payment category named after it, reusing the one it had before.
 // Stopping keeps the category, which goes back to being an ordinary one.
@@ -1174,14 +1216,11 @@ export async function setCreditCardTracking({
       categoryId = reusable.id;
     } else {
       const groupId = await getOrCreatePaymentGroup(groupName);
-      const sameName = await db.first<{ id: string }>(
-        `SELECT id FROM categories
-         WHERE cat_group = ? AND UPPER(name) = ? AND tombstone = 0 LIMIT 1`,
-        [groupId, account.name.toUpperCase()],
+      categoryId = await getOrCreateCardCategory(
+        groupId,
+        account.name,
+        accountId,
       );
-      categoryId =
-        sameName?.id ??
-        (await db.insertCategory({ name: account.name, cat_group: groupId }));
     }
 
     await db.update('preferences', {

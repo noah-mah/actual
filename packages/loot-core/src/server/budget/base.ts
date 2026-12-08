@@ -190,7 +190,8 @@ export function createCategory(cat, sheetName, prevSheetName, start, end) {
     initialValue: 0,
     // Credit card payment tracking makes the category's activity cell a
     // dependency once it holds something (see credit-card-payments.ts);
-    // until then there is no argument.
+    // until then there is no argument. Spreadsheet dependency values are
+    // untyped, so it is `unknown` and read with `number`.
     run: (creditCardActivity?: unknown) => {
       // Making this sync is faster!
       const rows = db.runQuery<{ amount: number }>(
