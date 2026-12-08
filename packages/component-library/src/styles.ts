@@ -26,7 +26,7 @@ export const styles: CSSProperties = {
   menuBorderRadius: 4,
   mobileMinHeight: MOBILE_MIN_HEIGHT,
   mobileMenuItem: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: 400,
     paddingTop: 8,
     paddingBottom: 8,
@@ -43,7 +43,7 @@ export const styles: CSSProperties = {
     fontWeight: 700,
   },
   veryLargeText: {
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: 600,
   },
   largeText: {
@@ -52,7 +52,7 @@ export const styles: CSSProperties = {
     letterSpacing: 0.5,
   },
   mediumText: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 500,
   },
   smallText: {
@@ -62,7 +62,7 @@ export const styles: CSSProperties = {
     fontSize: 12,
   },
   tinyText: {
-    fontSize: 10,
+    fontSize: 11,
   },
   page: {
     flex: 1,

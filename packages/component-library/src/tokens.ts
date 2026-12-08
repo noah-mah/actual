@@ -45,10 +45,15 @@ export const spacing: Record<SpacingSize, number> = {
   xl: 24,
 };
 
-type RadiusSize = 'sm' | 'sheet' | 'pill';
+type RadiusSize = 'sm' | 'buttonSm' | 'buttonMd' | 'card' | 'sheet' | 'pill';
 
 export const radius: Record<RadiusSize, number> = {
   sm: 4,
+  // 32px buttons and compact controls
+  buttonSm: 8,
+  // 36px and 40px buttons
+  buttonMd: 10,
+  card: 16,
   sheet: 18,
   pill: 999,
 };
@@ -87,8 +92,8 @@ type ComponentSizeControlValues = {
   minHeight?: number;
 };
 
-// Typographic scale, aligned with styles.ts (smallText 13, mediumText 15,
-// verySmallText 12, mobileMenuItem 17). Mobile steps sizes up one notch
+// Typographic scale, aligned with styles.ts (smallText 13, mediumText 14,
+// verySmallText 12, mobileMenuItem 16). Mobile steps sizes up one notch
 // for readability; desktop stays compact.
 export const componentSizeText: Record<
   ComponentSize,
@@ -108,13 +113,13 @@ export const componentSizeText: Record<
   },
   large: {
     narrow: { fontSize: 16, lineHeight: '22px' },
-    small: { fontSize: 15, lineHeight: '20px' },
-    medium: { fontSize: 15, lineHeight: '20px' },
-    wide: { fontSize: 15, lineHeight: '20px' },
+    small: { fontSize: 14, lineHeight: '20px' },
+    medium: { fontSize: 14, lineHeight: '20px' },
+    wide: { fontSize: 14, lineHeight: '20px' },
   },
   'extra-large': {
-    narrow: { fontSize: 17, lineHeight: '24px' },
-    small: { fontSize: 17, lineHeight: '24px' },
+    narrow: { fontSize: 16, lineHeight: '24px' },
+    small: { fontSize: 16, lineHeight: '24px' },
     medium: { fontSize: 16, lineHeight: '22px' },
     wide: { fontSize: 16, lineHeight: '22px' },
   },

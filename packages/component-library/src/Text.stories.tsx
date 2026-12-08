@@ -116,10 +116,8 @@ export const Sizes: Story = {
     <View style={{ gap: 8 }}>
       <Text size="small">Small (12px)</Text>
       <Text size="medium">Medium (13px)</Text>
-      <Text size="large">Large (15px, 16px on mobile)</Text>
-      <Text size="extra-large">
-        Extra Large (17px on mobile/tablet, 16px on desktop)
-      </Text>
+      <Text size="large">Large (14px, 16px on mobile)</Text>
+      <Text size="extra-large">Extra Large (16px)</Text>
     </View>
   ),
   parameters: {
