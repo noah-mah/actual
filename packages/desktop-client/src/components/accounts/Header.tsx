@@ -43,6 +43,7 @@ import { FiltersStack } from '#components/filters/FiltersStack';
 import type { SavedFilter } from '#components/filters/SavedFilterMenuButton';
 import { NotesButton } from '#components/NotesButton';
 import { SelectedTransactionsButton } from '#components/transactions/SelectedTransactionsButton';
+import { useCreditCardTracking } from '#hooks/useCreditCardTracking';
 import { useDateFormat } from '#hooks/useDateFormat';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocale } from '#hooks/useLocale';
@@ -758,19 +759,14 @@ function AccountMenu({
   const { t } = useTranslation();
   const syncServerStatus = useSyncServerStatus();
   const newSidebarUIEnabled = useFeatureFlag('newSidebarUI');
-  const creditCardPaymentsEnabled = useFeatureFlag('creditCardPayments');
-  const [isCreditCard, setIsCreditCard] = useSyncedPref(
-    `credit-card-${account.id}`,
-  );
-  const canTrackCreditCard =
-    creditCardPaymentsEnabled && !account.offbudget && !account.closed;
+  const creditCard = useCreditCardTracking(account);
 
   return (
     <Menu
       slot="close"
       onMenuSelect={item => {
         if (item === 'toggle-credit-card') {
-          setIsCreditCard(String(isCreditCard !== 'true'));
+          void creditCard.setTracked(!creditCard.isTracked);
           return;
         }
         onMenuSelect(item);
@@ -809,14 +805,13 @@ function AccountMenu({
             : t('Show reconciled transactions'),
         },
         { name: 'export', text: t('Export') },
-        ...(canTrackCreditCard
+        ...(creditCard.canTrack || creditCard.isTracked
           ? [
               {
                 name: 'toggle-credit-card',
-                text:
-                  isCreditCard === 'true'
-                    ? t('Stop tracking as a credit card')
-                    : t('Track as a credit card'),
+                text: creditCard.isTracked
+                  ? t('Stop tracking as a credit card')
+                  : t('Track as a credit card'),
               } as const,
             ]
           : []),

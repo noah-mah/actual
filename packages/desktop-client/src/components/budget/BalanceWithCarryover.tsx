@@ -11,6 +11,10 @@ import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
+import {
+  useCreditCardPaymentStatus,
+  useCreditCardPaymentStatusDescription,
+} from '#hooks/useCreditCardPaymentStatus';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useFormat } from '#hooks/useFormat';
 import { useSheetValue } from '#hooks/useSheetValue';
@@ -87,6 +91,11 @@ type BalanceWithCarryoverProps = Omit<
   isIncome?: boolean;
   shouldInlineGoalStatus?: boolean;
   CarryoverIndicator?: ComponentType<CarryoverIndicatorProps>;
+  /**
+   * The category being shown. When it is a credit card's payment category,
+   * the balance shows whether enough is set aside to pay off the card.
+   */
+  categoryId?: string;
 };
 
 export function BalanceWithCarryover({
@@ -99,9 +108,11 @@ export function BalanceWithCarryover({
   isIncome,
   shouldInlineGoalStatus,
   CarryoverIndicator: CarryoverIndicatorComponent = CarryoverIndicator,
+  categoryId,
   children,
   ...props
 }: BalanceWithCarryoverProps) {
+  const paymentStatus = useCreditCardPaymentStatus(categoryId);
   const carryoverValue = useSheetValue(carryover);
   const goalValue = useSheetValue(goal);
   const budgetedValue = useSheetValue(budgeted);
@@ -126,13 +137,22 @@ export function BalanceWithCarryover({
         )
       : null;
 
+  // Like YNAB, a payment category that holds less than what is owed on the
+  // card is underfunded. An overspent one shows as overspent instead.
+  const isPaymentUnderfunded = !!paymentStatus && paymentStatus.underfunded > 0;
+
   const getBalanceAmountStyle = (balanceValue: number) =>
-    makeBalanceAmountStyle(
-      balanceValue,
-      canShowGoal ? goalValue : null,
-      getHave(balanceValue),
-      decimalPlaces,
-    );
+    isPaymentUnderfunded && balanceValue >= 0
+      ? { color: theme.templateNumberUnderFunded }
+      : makeBalanceAmountStyle(
+          balanceValue,
+          canShowGoal ? goalValue : null,
+          getHave(balanceValue),
+          decimalPlaces,
+        );
+
+  const paymentStatusDescription =
+    useCreditCardPaymentStatusDescription(categoryId);
 
   const getDefaultClassName = (balanceValue: number) =>
     css({
@@ -153,6 +173,7 @@ export function BalanceWithCarryover({
         return (
           <>
             <View
+              title={paymentStatusDescription ?? undefined}
               style={{
                 minHeight: 'auto',
                 maxWidth: '100%',

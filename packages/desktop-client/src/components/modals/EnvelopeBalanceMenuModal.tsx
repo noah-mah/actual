@@ -43,6 +43,7 @@ export function EnvelopeBalanceMenuModal({
         goal={envelopeBudget.catGoal(categoryId)}
         budgeted={envelopeBudget.catBudgeted(categoryId)}
         longGoal={envelopeBudget.catLongGoal(categoryId)}
+        categoryId={categoryId}
       />
       <MobileSheetSection>
         <MobileSheetMenuRows items={items} onSelect={onMenuSelect} />

@@ -8,6 +8,7 @@ import { View } from '@actual-app/components/view';
 
 import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
 import { CellValueText } from '#components/spreadsheet/CellValue';
+import { useCreditCardPaymentStatusDescription } from '#hooks/useCreditCardPaymentStatus';
 
 import { MobileSheetCarryoverIndicator } from './MobileSheetCarryoverIndicator';
 
@@ -15,13 +16,23 @@ type MobileSheetBalanceHeaderProps = {
   label: ReactNode;
 } & Pick<
   ComponentPropsWithoutRef<typeof BalanceWithCarryover>,
-  'carryover' | 'balance' | 'goal' | 'budgeted' | 'longGoal' | 'isIncome'
+  | 'carryover'
+  | 'balance'
+  | 'goal'
+  | 'budgeted'
+  | 'longGoal'
+  | 'isIncome'
+  | 'categoryId'
 >;
 
 export function MobileSheetBalanceHeader({
   label,
   ...bindings
 }: MobileSheetBalanceHeaderProps) {
+  // Touch screens don't show the balance's tooltip, so spell it out here.
+  const paymentStatusDescription = useCreditCardPaymentStatusDescription(
+    bindings.categoryId,
+  );
   return (
     <View
       style={{
@@ -52,6 +63,18 @@ export function MobileSheetBalanceHeader({
           />
         )}
       </BalanceWithCarryover>
+      {paymentStatusDescription && (
+        <Text
+          style={{
+            ...styles.smallText,
+            color: theme.pageTextLight,
+            marginTop: spacing.xs,
+            textAlign: 'center',
+          }}
+        >
+          {paymentStatusDescription}
+        </Text>
+      )}
     </View>
   );
 }

@@ -203,7 +203,7 @@ function CreditCardPaymentBalances({
         name={t('Payment available:')}
         balance={summary.available}
         title={t(
-          'Money set aside to pay this card: spending covered by your budget categories, minus payments made to the card.',
+          "The balance of this card's payment category: money budgeted to it and card spending your categories covered, minus payments made to the card.",
         )}
       />
       {summary.underfunded > 0 && (
@@ -212,7 +212,7 @@ function CreditCardPaymentBalances({
           balance={summary.underfunded}
           isWarning
           title={t(
-            'How much more you need to set aside to pay off this card. It comes from card debt or spending your categories did not cover.',
+            "How much more to budget to this card's payment category to pay off the card. It comes from debt the card already had or spending your categories did not cover.",
           )}
         />
       )}

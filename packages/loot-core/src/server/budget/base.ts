@@ -10,7 +10,11 @@ import type { CategoryGroupEntity } from '#types/models';
 
 import * as budgetActions from './actions';
 import {
+  ensureCreditCardAdjustments,
   getCreditCardChangeStart,
+  getPaymentCategoryActivity,
+  getStartingDebtFilter,
+  isCreditCardAffectedCategory,
   resetCreditCardCache,
   updateCreditCardAdjustments,
 } from './credit-card-payments';
@@ -162,8 +166,12 @@ export async function reseedSumAmounts(months: string[]): Promise<string[]> {
     for (const cat of categories) {
       const name = resolveName(sheetName, `sum-amount-${cat.id}`);
       // A cell the spreadsheet doesn't have stays out of the seed set and is
-      // left to be recomputed normally.
-      if (!sheet.get().hasCell(name)) {
+      // left to be recomputed normally. So do cells that credit card payment
+      // tracking adds to, which the grouped query knows nothing about.
+      if (
+        !sheet.get().hasCell(name) ||
+        isCreditCardAffectedCategory(cat.id, !!cat.is_income)
+      ) {
         continue;
       }
 
@@ -176,21 +184,28 @@ export async function reseedSumAmounts(months: string[]): Promise<string[]> {
 }
 
 export function createCategory(cat, sheetName, prevSheetName, start, end) {
+  const month = monthUtils.monthFromDate(db.fromDateRepr(start));
   sheet.get().createDynamic(sheetName, 'sum-amount-' + cat.id, {
     initialValue: 0,
     run: () => {
+      // Credit card payment tracking leaves tracked cards' starting balances
+      // out of income, and adds funded spending minus payments to a card's
+      // payment category (see credit-card-payments.ts).
+      const startingDebt = cat.is_income
+        ? getStartingDebtFilter()
+        : { sql: '', params: [] };
       // Making this sync is faster!
       const rows = db.runQuery<{ amount: number }>(
         `SELECT SUM(amount) as amount FROM v_transactions_internal_alive t
            LEFT JOIN accounts a ON a.id = t.account
          WHERE t.date >= ${start} AND t.date <= ${end}
-           AND category = '${cat.id}' AND a.offbudget = 0`,
-        [],
+           AND category = '${cat.id}' AND a.offbudget = 0 ${startingDebt.sql}`,
+        startingDebt.params,
         true,
       );
       const row = rows[0];
       const amount = row ? row.amount : 0;
-      return amount || 0;
+      return (amount || 0) + getPaymentCategoryActivity(cat.id, month);
     },
   });
 
@@ -354,11 +369,9 @@ export function triggerBudgetChanges(oldValues, newValues) {
 
   if (budgetType === 'envelope') {
     // Only the months from the earliest change onwards can be affected.
-    const changeStart = getCreditCardChangeStart(oldValues, newValues);
-    if (changeStart !== null) {
-      updateCreditCardAdjustments(
-        changeStart === 'all' ? undefined : changeStart,
-      );
+    const change = getCreditCardChangeStart(oldValues, newValues);
+    if (change) {
+      updateCreditCardAdjustments(change.fromMonth);
     }
   }
 }
@@ -509,10 +522,11 @@ export async function createAllBudgets() {
     await createBudget(range);
   }
 
+  // The app calls this after most edits, so only catch up when the cached
+  // credit card results are stale. Loading a budget, creating months and
+  // switching budget type all go through createBudget, which resets them.
   if (getBudgetType() === 'envelope') {
-    // The budget may have been reloaded or switched, so start over.
-    resetCreditCardCache();
-    updateCreditCardAdjustments();
+    ensureCreditCardAdjustments();
   }
 
   // The range only grows while the budget is open, so every created month

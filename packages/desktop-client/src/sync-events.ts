@@ -1,4 +1,5 @@
 import { listen, send } from '@actual-app/core/platform/client/connection';
+import { CREDIT_CARD_PAYMENT_TABLES } from '@actual-app/core/shared/credit-cards';
 import type { ServerEvents } from '@actual-app/core/types/server-events';
 import type { QueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
@@ -6,7 +7,11 @@ import { t } from 'i18next';
 import { accountGroupQueries } from './account-groups';
 import { accountQueries } from './accounts';
 import { resetSync, sync } from './app/appSlice';
-import { budgetBoundsQueries, categoryQueries } from './budget';
+import {
+  budgetBoundsQueries,
+  categoryQueries,
+  creditCardPaymentQueries,
+} from './budget';
 import {
   closeAndDownloadBudget,
   uploadBudget,
@@ -137,6 +142,12 @@ export function listenForSyncEvent(store: AppStore, queryClient: QueryClient) {
       if (tables.some(table => BUDGET_BOUNDS_TABLES.includes(table))) {
         void queryClient.invalidateQueries({
           queryKey: budgetBoundsQueries.all(),
+        });
+      }
+
+      if (tables.some(table => CREDIT_CARD_PAYMENT_TABLES.includes(table))) {
+        void queryClient.invalidateQueries({
+          queryKey: creditCardPaymentQueries.all(),
         });
       }
 

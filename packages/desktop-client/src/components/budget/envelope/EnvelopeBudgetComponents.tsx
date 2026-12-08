@@ -23,6 +23,7 @@ import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
 import { Field, Row, SheetCell } from '#components/table';
 import type { SheetCellProps } from '#components/table';
 import { useCategoryScheduleGoalTemplateIndicator } from '#hooks/useCategoryScheduleGoalTemplateIndicator';
+import { useCreditCardPaymentStatus } from '#hooks/useCreditCardPaymentStatus';
 import { useFormat } from '#hooks/useFormat';
 import { useGroupBudgetActions } from '#hooks/useGroupBudgetActions';
 import { useNavigate } from '#hooks/useNavigate';
@@ -363,6 +364,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
   const { showUndoNotification } = useUndo();
 
   const navigate = useNavigate();
+  const paymentStatus = useCreditCardPaymentStatus(category.id);
 
   const { schedule, scheduleStatus, isScheduleRecurring, description } =
     useCategoryScheduleGoalTemplateIndicator({
@@ -550,7 +552,13 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
       <Field name="spent" width="flex" style={{ textAlign: 'right' }}>
         <View
           data-testid="category-month-spent"
-          onClick={() => onShowActivity(category.id, month)}
+          onClick={() =>
+            // A card's payment category has no transactions of its own:
+            // its spending is on the card.
+            paymentStatus
+              ? navigate(`/accounts/${paymentStatus.accountId}`)
+              : onShowActivity(category.id, month)
+          }
           style={{
             flexDirection: 'row',
             alignItems: 'center',
@@ -632,6 +640,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
           }}
         >
           <BalanceWithCarryover
+            categoryId={category.id}
             carryover={envelopeBudget.catCarryover(category.id)}
             balance={envelopeBudget.catBalance(category.id)}
             goal={envelopeBudget.catGoal(category.id)}

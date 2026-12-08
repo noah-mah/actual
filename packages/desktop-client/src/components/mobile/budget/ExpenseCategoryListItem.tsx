@@ -16,6 +16,7 @@ import type { IntegerAmount } from '@actual-app/core/shared/util';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import { useCategoriesById } from '#hooks/useCategories';
+import { useCreditCardPaymentStatus } from '#hooks/useCreditCardPaymentStatus';
 import { useFormat } from '#hooks/useFormat';
 import { useNavigate } from '#hooks/useNavigate';
 import { useSheetValue } from '#hooks/useSheetValue';
@@ -436,12 +437,19 @@ export function ExpenseCategoryListItem({
   ]);
 
   const navigate = useNavigate();
+  const paymentStatus = useCreditCardPaymentStatus(category?.id);
   const onShowActivity = useCallback(() => {
     if (!category) {
       return;
     }
-    void navigate(`/categories/${category.id}?month=${month}`);
-  }, [category, month, navigate]);
+    // A card's payment category has no transactions of its own: its
+    // spending is on the card.
+    void navigate(
+      paymentStatus
+        ? `/accounts/${paymentStatus.accountId}`
+        : `/categories/${category.id}?month=${month}`,
+    );
+  }, [category, month, navigate, paymentStatus]);
 
   if (!category) {
     return null;

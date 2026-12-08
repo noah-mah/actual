@@ -1,3 +1,4 @@
+import type { CREDIT_CARD_PAYMENT_STATUS_CELL } from '@actual-app/core/shared/credit-cards';
 import type { Query } from '@actual-app/core/shared/query';
 
 export type Spreadsheets = {
@@ -53,6 +54,9 @@ export type Spreadsheets = {
     carryover: number;
     goal: number;
     'long-goal': number;
+    // JSON, per credit card payment category: what is owed on the card and
+    // how much is underfunded. Empty unless a card is tracked.
+    [CREDIT_CARD_PAYMENT_STATUS_CELL]: string;
   };
   'tracking-budget': {
     // Common fields

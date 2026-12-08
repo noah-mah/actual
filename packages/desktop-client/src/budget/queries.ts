@@ -21,6 +21,16 @@ export const budgetBoundsQueries = {
     }),
 };
 
+export const creditCardPaymentQueries = {
+  all: () => ['credit-card-payment-summaries'],
+  // Every tracked card at once: the server works them all out together.
+  summaries: () =>
+    queryOptions({
+      queryKey: creditCardPaymentQueries.all(),
+      queryFn: () => send('budget/credit-card-payment-summaries'),
+    }),
+};
+
 export const categoryQueries = {
   all: () => ['categories'],
   lists: () => [...categoryQueries.all(), 'lists'],

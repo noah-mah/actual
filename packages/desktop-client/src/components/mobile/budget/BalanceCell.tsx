@@ -17,6 +17,7 @@ import {
   GoalProgressRing,
 } from '#components/budget/GoalProgressRing';
 import { PrivacyFilter } from '#components/PrivacyFilter';
+import { useCreditCardPaymentStatusDescription } from '#hooks/useCreditCardPaymentStatus';
 import { useFormat } from '#hooks/useFormat';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 import type { Binding } from '#spreadsheet';
@@ -72,6 +73,18 @@ export function BalanceCell({
       : envelopeBudget.catCarryover(category.id);
 
   const format = useFormat();
+  // Screen readers get what the balance's tooltip says on desktop.
+  const paymentStatusDescription = useCreditCardPaymentStatusDescription(
+    category.id,
+  );
+  // The label, followed by whatever the balance's colour and ring say.
+  const describe = (statuses: Array<string | null>) =>
+    ariaLabel &&
+    statuses.reduce<string>(
+      (label, status) =>
+        status ? t('{{label}}, {{status}}', { label, status }) : label,
+      ariaLabel,
+    );
 
   return (
     <BalanceWithCarryover
@@ -85,6 +98,7 @@ export function BalanceCell({
       budgeted={budgeted}
       longGoal={longGoal}
       isIncome={category.is_income}
+      categoryId={category.id}
       CarryoverIndicator={MobileCarryoverIndicator}
     >
       {({ type, value, className: defaultClassName }, ringProgress) => {
@@ -123,14 +137,10 @@ export function BalanceCell({
               maxWidth: columnWidth,
             }}
             onPress={onPress}
-            aria-label={
-              hasRing && ariaLabel
-                ? t('{{label}}, {{status}}', {
-                    label: ariaLabel,
-                    status: getGoalRingLabel(ringProgress, t),
-                  })
-                : ariaLabel
-            }
+            aria-label={describe([
+              paymentStatusDescription,
+              hasRing ? getGoalRingLabel(ringProgress, t) : null,
+            ])}
           >
             {hasRing ? (
               <>

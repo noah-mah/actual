@@ -1,3 +1,4 @@
+import { CREDIT_CARD_PAYMENT_STATUS_CELL } from '@actual-app/core/shared/credit-cards';
 import { q } from '@actual-app/core/shared/query';
 import type {
   AccountEntity,
@@ -193,6 +194,8 @@ export const envelopeBudget = {
   catCarryover: envelopeParametrizedField('carryover'),
   catGoal: envelopeParametrizedField('goal'),
   catLongGoal: envelopeParametrizedField('long-goal'),
+
+  creditCardPaymentStatus: CREDIT_CARD_PAYMENT_STATUS_CELL,
 } satisfies BudgetType<'envelope-budget'>;
 
 export const trackingBudget = {
