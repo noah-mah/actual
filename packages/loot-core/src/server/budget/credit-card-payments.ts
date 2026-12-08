@@ -731,7 +731,7 @@ export function onRowsChanged(
 type ChangedRows = Map<string, Map<string, Record<string, unknown>>>;
 
 // Synced preferences that change which cards are tracked.
-function isCreditCardPref(id: string) {
+function affectsTrackedCards(id: string) {
   return (
     id === FEATURE_FLAG_PREF || id === 'budgetType' || isCreditCardLinkPref(id)
   );
@@ -782,7 +782,7 @@ function getChangeStart(
           include(monthOfDbMonth(row.month));
           break;
         case 'preferences':
-          if (isCreditCardPref(id)) {
+          if (affectsTrackedCards(id)) {
             return {};
           }
           break;
