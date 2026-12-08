@@ -23,15 +23,15 @@ export function useCreditCardTracking(account: AccountEntity) {
 
   const setTracked = async (tracked: boolean) => {
     try {
-      await send('budget/set-credit-card-tracking', {
+      const { link } = await send('budget/set-credit-card-tracking', {
         accountId: account.id,
         enabled: tracked,
         groupName: t('Credit Card Payments'),
       });
-      // The server saved the link; load it rather than wait for a reload
-      const linkPref = creditCardLinkPref(account.id);
-      const prefs = await send('preferences/get');
-      dispatch(mergeSyncedPrefs({ [linkPref]: prefs[linkPref] }));
+      // The server saved the link; show it rather than wait for a reload
+      if (link !== null) {
+        dispatch(mergeSyncedPrefs({ [creditCardLinkPref(account.id)]: link }));
+      }
     } catch {
       dispatch(
         addNotification({

@@ -9,11 +9,13 @@ import { setBudget, setCategoryCarryover } from './actions';
 import * as budget from './base';
 import {
   computeCreditCardPayments,
+  splitCategoryActivity,
+} from './credit-card-payment-math';
+import {
   getCreditCardPaymentSummaries,
   onBudgetBuilt,
-  setCreditCardTracking,
-  splitCategoryActivity,
 } from './credit-card-payments';
+import { setCreditCardTracking } from './credit-card-tracking';
 
 describe('splitCategoryActivity', () => {
   it('moves funded credit spending to the payment category', () => {
@@ -755,5 +757,18 @@ describe('credit card payments in the budget', () => {
       accountId: 'visa2',
       owed: 4000,
     });
+  });
+
+  it("lets a new card take over a deleted card's payment category", async () => {
+    await setup();
+    await db.update('accounts', { id: 'visa', tombstone: 1 });
+    await db.insertAccount({ id: 'new-visa', name: 'Visa', offbudget: 0 });
+
+    const { categoryId } = await setCreditCardTracking({
+      accountId: 'new-visa',
+      enabled: true,
+      groupName: GROUP_NAME,
+    });
+    expect(categoryId).toBe(paymentCategory);
   });
 });

@@ -17,10 +17,8 @@ import * as budget from './base';
 import * as cleanupGroupActions from './cleanup-groups';
 import * as cleanupActions from './cleanup-template';
 import { storeNoteCleanups } from './cleanup-template-notes';
-import {
-  getCreditCardPaymentSummaries,
-  setCreditCardTracking,
-} from './credit-card-payments';
+import { getCreditCardPaymentSummaries } from './credit-card-payments';
+import { setCreditCardTracking } from './credit-card-tracking';
 import * as goalActions from './goal-template';
 import { sortCategories } from './sort-categories';
 import * as goalNoteActions from './template-notes';
