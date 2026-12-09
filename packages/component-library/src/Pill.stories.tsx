@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Pill } from './Pill';
-import { View } from './View';
 
 const meta = {
   title: 'Components/Pill',
@@ -12,11 +11,7 @@ const meta = {
   argTypes: {
     variant: {
       control: 'inline-radio',
-      options: ['neutral', 'error', 'warning'],
-    },
-    size: {
-      control: 'inline-radio',
-      options: ['small', 'medium'],
+      options: ['error', 'warning'],
     },
   },
   tags: ['autodocs'],
@@ -25,10 +20,6 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
-
-export const Neutral: Story = {
-  args: { children: '144.75' },
-};
 
 export const Overspent: Story = {
   args: { variant: 'error', children: '−45.00' },
@@ -73,14 +64,4 @@ export const Underfunded: Story = {
       },
     },
   },
-};
-
-export const Sizes: Story = {
-  args: { children: '−45.00', variant: 'error' },
-  render: args => (
-    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-      <Pill {...args} size="small" />
-      <Pill {...args} size="medium" />
-    </View>
-  ),
 };

@@ -7,12 +7,10 @@ import type { CSSProperties } from './styles';
 import { theme } from './theme';
 import { radius } from './tokens';
 
-type PillVariant = 'neutral' | 'error' | 'warning';
-type PillSize = 'small' | 'medium';
+export type PillVariant = 'error' | 'warning';
 
 type PillProps = {
-  variant?: PillVariant;
-  size?: PillSize;
+  variant: PillVariant;
   // Leading glyph, such as a goal ring. It sits 4px before the text.
   icon?: ReactNode;
   children: ReactNode;
@@ -21,10 +19,6 @@ type PillProps = {
 };
 
 const variantStyles: Record<PillVariant, CSSProperties> = {
-  neutral: {
-    backgroundColor: theme.pillBackground,
-    color: theme.pillText,
-  },
   error: {
     backgroundColor: theme.errorBackground,
     color: theme.errorText,
@@ -35,21 +29,9 @@ const variantStyles: Record<PillVariant, CSSProperties> = {
   },
 };
 
-const sizeHeight: Record<PillSize, number> = {
-  small: 20,
-  medium: 22,
-};
-
 // A compact status chip for short values, such as an overspent balance.
 // Text keeps tabular figures so amounts line up with the column around it.
-export function Pill({
-  variant = 'neutral',
-  size = 'medium',
-  icon,
-  children,
-  className,
-  style,
-}: PillProps) {
+export function Pill({ variant, icon, children, className, style }: PillProps) {
   return (
     <span
       className={cx(
@@ -58,7 +40,7 @@ export function Pill({
           alignItems: 'center',
           gap: 4,
           flexShrink: 0,
-          height: sizeHeight[size],
+          height: 22,
           paddingLeft: icon ? 4 : 6,
           paddingRight: 6,
           borderRadius: radius.pill,

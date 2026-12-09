@@ -32,13 +32,20 @@ export function Saved({ projected, style }: SavedProps) {
   const diff = totalSaved - budgetedSaved;
 
   return (
-    <View style={{ alignItems: 'center', fontSize: 14, ...style }}>
+    <View
+      style={{
+        alignItems: 'center',
+        ...styles.smallText,
+        fontWeight: 500,
+        ...style,
+      }}
+    >
       {projected ? (
-        <Text style={{ color: theme.pageTextLight }}>
+        <Text style={{ color: theme.textSecondary }}>
           <Trans>Projected savings:</Trans>
         </Text>
       ) : (
-        <View style={{ color: theme.pageTextLight }}>
+        <View style={{ color: theme.textSecondary }}>
           {isNegative ? t('Overspent:') : t('Saved:')}
         </View>
       )}
@@ -75,6 +82,7 @@ export function Saved({ projected, style }: SavedProps) {
             ...styles.veryLargeText,
             ...styles.tnum,
             fontWeight: 700,
+            lineHeight: '36px',
             letterSpacing: '-0.025em',
             color: projected
               ? theme.templateNumberUnderFunded

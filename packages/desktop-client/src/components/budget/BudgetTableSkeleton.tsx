@@ -1,13 +1,13 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { Skeleton } from '@actual-app/components/skeleton';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
-import { useBudgetRowHeight } from './useBudgetRowHeight';
+import { cardSurface } from './cardSurface';
+import { useBudgetRowHeight } from './useBudgetRowDensity';
 
 // Widths cycle so the placeholder rows don't look stamped out.
 const ROWS = [
@@ -44,19 +44,24 @@ export function BudgetTableSkeleton() {
       <View
         style={{
           backgroundColor: theme.budgetCurrentMonth,
-          border: '1px solid ' + theme.border,
-          borderRadius: radius.card,
-          boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
+          ...cardSurface,
           overflow: 'hidden',
         }}
       >
         <View
           style={{
             height: 36,
+            justifyContent: 'center',
+            paddingLeft: 12,
             backgroundColor: theme.tableRowHeaderBackground,
             borderBottom: '1px solid ' + theme.tableBorder,
+            color: theme.textSecondary,
+            ...styles.smallText,
+            fontWeight: 500,
           }}
-        />
+        >
+          <Trans>Category</Trans>
+        </View>
         {ROWS.map(({ group, name }, index) => (
           <View
             key={index}

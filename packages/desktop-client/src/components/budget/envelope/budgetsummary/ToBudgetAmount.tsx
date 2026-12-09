@@ -56,7 +56,15 @@ export function ToBudgetAmount({
 
   return (
     <View style={{ alignItems: 'center', ...style }}>
-      <Block>{isNegative ? t('Overbudgeted:') : t('To Budget:')}</Block>
+      <Block
+        style={{
+          ...styles.smallText,
+          fontWeight: 500,
+          color: theme.textSecondary,
+        }}
+      >
+        {isNegative ? t('Overbudgeted:') : t('To Budget:')}
+      </Block>
       <View>
         <Tooltip
           content={
@@ -85,6 +93,7 @@ export function ToBudgetAmount({
                 styles.tnum,
                 {
                   fontWeight: 700,
+                  lineHeight: '36px',
                   letterSpacing: '-0.025em',
                   userSelect: 'none',
                   cursor: onClick ? 'pointer' : 'default',

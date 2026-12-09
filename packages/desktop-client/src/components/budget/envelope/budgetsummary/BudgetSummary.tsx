@@ -9,11 +9,11 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
+import { cardSurface } from '#components/budget/cardSurface';
 import { useEnvelopeBudget } from '#components/budget/envelope/EnvelopeBudgetContext';
 import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
@@ -70,9 +70,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           month === currentMonth
             ? theme.budgetCurrentMonth
             : theme.budgetOtherMonth,
-        boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
-        border: '1px solid ' + theme.border,
-        borderRadius: radius.card,
+        ...cardSurface,
         marginLeft: 0,
         marginRight: 0,
         marginTop: 5,
@@ -92,19 +90,20 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
           style={{
-            padding: '0 13px',
-            ...(collapsed ? { margin: '10px 0' } : { marginTop: 16 }),
+            padding: '0 16px',
+            ...(collapsed ? { margin: '12px 0' } : { marginTop: 16 }),
           }}
         >
           <View
             style={{
               position: 'absolute',
-              left: 10,
+              left: 12,
               top: 0,
             }}
           >
             <Button
               variant="bare"
+              size="small"
               aria-label={
                 collapsed
                   ? t('Expand month summary')
@@ -114,10 +113,9 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               onPress={onToggleSummaryCollapse}
             >
               <ExpandOrCollapseIcon
-                width={13}
-                height={13}
-                // The margin is to make it the exact same size as the dots button
-                style={{ color: theme.pageTextLight, margin: 1 }}
+                width={16}
+                height={16}
+                style={{ color: theme.textSecondary }}
               />
             </Button>
           </View>
@@ -140,7 +138,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           <View
             style={{
               position: 'absolute',
-              right: 10,
+              right: 12,
               top: 0,
               flexDirection: 'row',
               alignItems: 'center',
@@ -159,13 +157,14 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               <Button
                 ref={triggerRef}
                 variant="bare"
+                size="small"
                 aria-label={t('Menu')}
                 onPress={onMenuOpen}
               >
                 <SvgDotsHorizontalTriple
-                  width={15}
-                  height={15}
-                  style={{ color: theme.pageTextLight }}
+                  width={16}
+                  height={16}
+                  style={{ color: theme.textSecondary }}
                 />
               </Button>
 
@@ -270,16 +269,15 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
             <TotalsList
               prevMonthName={prevMonthName}
               style={{
-                padding: '5px 0',
-                marginTop: 17,
-                margin: '0 16px',
+                padding: '8px 0',
+                margin: '16px 16px 0',
                 borderTopWidth: 1,
                 borderBottomWidth: 1,
                 borderColor: theme.border,
                 color: theme.textSecondary,
               }}
             />
-            <View style={{ margin: '23px 0' }}>
+            <View style={{ padding: 16 }}>
               <ToBudget
                 prevMonthName={prevMonthName}
                 month={month}

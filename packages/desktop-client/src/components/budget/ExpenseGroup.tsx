@@ -20,7 +20,7 @@ import { useDragRef } from '#hooks/useDragRef';
 import { BudgetRow } from './BudgetRow';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
-import { useBudgetRowHeight } from './useBudgetRowHeight';
+import { useBudgetRowHeight } from './useBudgetRowDensity';
 
 import { useBudgetComponents } from '.';
 import type { CategoryGroupMonthProps } from '.';

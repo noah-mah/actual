@@ -14,11 +14,14 @@ import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
 import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
-import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
 import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
-import { budgetRowBackground } from '#components/budget/BudgetRow';
+import {
+  budgetMonthBackground,
+  budgetRowFieldBackground,
+} from '#components/budget/BudgetRow';
+import { useBudgetRowMetrics } from '#components/budget/useBudgetRowDensity';
 import { makeAmountGrey } from '#components/budget/util';
 import { NotesButton } from '#components/NotesButton';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -183,11 +186,7 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: budgetRowBackground(
-          monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
-        ),
+        backgroundColor: budgetMonthBackground(month),
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -377,16 +376,21 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
 
   const showScheduleIndicator = schedule && scheduleStatus;
 
+  const { fieldHeight, fieldMargin } = useBudgetRowMetrics();
+  // The amount sits in a field that fills the row height minus fieldMargin,
+  // shown while the row is hovered and replaced by the Input when editing.
+  const amountFieldStyle = {
+    margin: `${fieldMargin}px 4px`,
+    padding: '0 8px',
+    borderRadius: radius.buttonSm,
+  };
+
   return (
     <View
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: budgetRowBackground(
-          monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
-        ),
+        backgroundColor: budgetMonthBackground(month),
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -522,13 +526,9 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
           style={{ ...(editing && { zIndex: 100 }), ...styles.tnum }}
           textAlign="right"
           valueStyle={{
+            ...amountFieldStyle,
             cursor: 'default',
-            margin: 4,
-            padding: '0 8px',
-            borderRadius: radius.buttonSm,
-            ':hover': {
-              backgroundColor: theme.inputBackground,
-            },
+            backgroundColor: budgetRowFieldBackground,
           }}
           valueProps={{
             binding: envelopeBudget.catBudgeted(category.id),
@@ -541,10 +541,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
             onBlur: () => {
               onEdit(null);
             },
-            style: {
-              margin: 4,
-              borderRadius: radius.buttonSm,
-            },
+            style: { ...amountFieldStyle, height: fieldHeight },
           }}
           onSave={(parsedIntegerAmount: number | null) => {
             onBudgetAction(month, 'budget-amount', {
@@ -609,6 +606,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
                 className={css({
                   cursor: 'pointer',
                   ':hover': { textDecoration: 'underline' },
+                  color: theme.textSecondary,
                   ...makeAmountGrey(props.value),
                 })}
               />
@@ -692,11 +690,7 @@ export function IncomeGroupMonth({ month }: IncomeGroupMonthProps) {
           fontWeight: 600,
           paddingRight: styles.monthRightPadding,
           ...styles.tnum,
-          backgroundColor: budgetRowBackground(
-            monthUtils.isCurrentMonth(month)
-              ? theme.budgetCurrentMonth
-              : theme.budgetOtherMonth,
-          ),
+          backgroundColor: budgetMonthBackground(month),
         }}
         valueProps={{
           binding: envelopeBudget.groupIncomeReceived,
@@ -743,11 +737,7 @@ export function IncomeCategoryMonth({
         style={{
           textAlign: 'right',
           ...(isLast && { borderBottomWidth: 0 }),
-          backgroundColor: budgetRowBackground(
-            monthUtils.isCurrentMonth(month)
-              ? theme.budgetCurrentMonth
-              : theme.budgetOtherMonth,
-          ),
+          backgroundColor: budgetMonthBackground(month),
         }}
       >
         <View

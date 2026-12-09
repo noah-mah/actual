@@ -79,7 +79,7 @@ export function ExpenseCategory({
       innerRef={dropRef}
       collapsed
       interactive
-      selected={editingCell?.id === cat.id}
+      selected={editingCell?.id === cat.id && editingCell.cell !== 'name'}
       style={{
         backgroundColor: budgetRowBackground(theme.budgetCurrentMonth),
         opacity: cat.hidden || categoryGroup?.hidden ? 0.5 : undefined,

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
 import { SvgCheveronDown } from '@actual-app/components/icons/v1';
+import { SvgViewHide } from '@actual-app/components/icons/v2';
 import { TextOneLine } from '@actual-app/components/text-one-line';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
@@ -63,6 +64,7 @@ export function SidebarCategory({
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
 
   const temporary = category.id === 'new';
+  const isHidden = !!(category.hidden || categoryGroup?.hidden);
   const triggerRef = useRef(null);
   const { handleContextMenu } = useContextMenu({
     triggerRef,
@@ -92,13 +94,29 @@ export function SidebarCategory({
         alignItems: 'center',
         userSelect: 'none',
         WebkitUserSelect: 'none',
-        opacity: category.hidden || categoryGroup?.hidden ? 0.33 : undefined,
         backgroundColor: 'transparent',
         height: 20,
       }}
       ref={triggerRef}
     >
-      <TextOneLine data-testid="category-name">{category.name}</TextOneLine>
+      <TextOneLine
+        data-testid="category-name"
+        style={isHidden ? { color: theme.tableTextInactive } : undefined}
+      >
+        {category.name}
+      </TextOneLine>
+      {isHidden && (
+        <SvgViewHide
+          aria-label={t('Hidden')}
+          width={14}
+          height={14}
+          style={{
+            flexShrink: 0,
+            marginLeft: 6,
+            color: theme.textTertiary,
+          }}
+        />
+      )}
       <View style={{ flexShrink: 0, marginLeft: 5 }}>
         <Button
           variant="bare"

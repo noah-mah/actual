@@ -7,6 +7,7 @@ import type {
 
 import { SvgArrowThinRight } from '@actual-app/components/icons/v1';
 import { Pill } from '@actual-app/components/pill';
+import type { PillVariant } from '@actual-app/components/pill';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
@@ -24,7 +25,11 @@ import type { Binding } from '#spreadsheet';
 
 import { GoalProgressRing } from './GoalProgressRing';
 import { GoalStatus } from './GoalStatus';
-import { getGoalRingProgress, makeBalanceAmountStyle } from './util';
+import {
+  getBalanceStatus,
+  getGoalRingProgress,
+  makeBalanceAmountStyle,
+} from './util';
 
 type CarryoverIndicatorProps = {
   style?: CSSProperties;
@@ -154,13 +159,18 @@ export function BalanceWithCarryover({
 
   // Overspent and underfunded balances read as a status, so they sit in a
   // pill; other balances stay plain text.
-  const getPillVariant = (balanceValue: number) => {
-    const { color } = getBalanceAmountStyle(balanceValue);
-    if (color === theme.budgetNumberNegative) {
-      return 'error' as const;
+  const getPillVariant = (balanceValue: number): PillVariant | null => {
+    const status = getBalanceStatus(
+      balanceValue,
+      canShowGoal ? goalValue : null,
+      getHave(balanceValue),
+      decimalPlaces,
+    );
+    if (status === 'overspent') {
+      return 'error';
     }
-    if (color === theme.templateNumberUnderFunded) {
-      return 'warning' as const;
+    if (status === 'underfunded' || isPaymentUnderfunded) {
+      return 'warning';
     }
     return null;
   };

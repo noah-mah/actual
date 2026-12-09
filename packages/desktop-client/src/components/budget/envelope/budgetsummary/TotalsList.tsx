@@ -1,10 +1,11 @@
 import React from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Trans } from 'react-i18next';
 
 import { AlignedText } from '@actual-app/components/aligned-text';
 import { Block } from '@actual-app/components/block';
 import { styles } from '@actual-app/components/styles';
+import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 
@@ -53,20 +54,13 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
   return (
     <View
       style={{
-        flexDirection: 'row',
         lineHeight: 1.5,
-        justifyContent: 'center',
+        gap: 2,
         ...styles.smallText,
         ...style,
       }}
     >
-      <View
-        style={{
-          textAlign: 'right',
-          marginRight: 10,
-          minWidth: 50,
-        }}
-      >
+      <TotalsRow label={<Trans>Available funds</Trans>}>
         <Tooltip
           style={{ ...styles.tooltip, lineHeight: 1.5, padding: '6px 10px' }}
           content={
@@ -97,10 +91,12 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
             binding={envelopeBudget.incomeAvailable}
             type="financial"
           >
-            {props => <CellValueText {...props} style={{ fontWeight: 600 }} />}
+            {props => <CellValueText {...props} style={valueStyle} />}
           </EnvelopeCellValue>
         </Tooltip>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>Overspent in {{ prevMonthName }}</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.lastMonthOverspent}
           type="financial"
@@ -108,12 +104,14 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={signedFormatter}
             />
           )}
         </EnvelopeCellValue>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>Budgeted</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.totalBudgeted}
           type="financial"
@@ -121,12 +119,14 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={signedFormatter}
             />
           )}
         </EnvelopeCellValue>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>For next month</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.forNextMonth}
           type="financial"
@@ -134,30 +134,36 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={invertedSignedFormatter}
             />
           )}
         </EnvelopeCellValue>
-      </View>
+      </TotalsRow>
+    </View>
+  );
+}
 
-      <View>
-        <Block>
-          <Trans>Available funds</Trans>
-        </Block>
+const valueStyle = { fontWeight: 600, color: theme.text };
 
-        <Block>
-          <Trans>Overspent in {{ prevMonthName }}</Trans>
-        </Block>
+type TotalsRowProps = {
+  label: ReactNode;
+  children: ReactNode;
+};
 
-        <Block>
-          <Trans>Budgeted</Trans>
-        </Block>
-
-        <Block>
-          <Trans>For next month</Trans>
-        </Block>
-      </View>
+// One label and value pair, with the label in secondary text and the value
+// aligned to the right edge.
+function TotalsRow({ label, children }: TotalsRowProps) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        gap: 16,
+      }}
+    >
+      <Block style={{ color: theme.textSecondary }}>{label}</Block>
+      {children}
     </View>
   );
 }

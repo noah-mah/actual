@@ -17,8 +17,9 @@ import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
+import { cardBorder, cardShadow } from './cardSurface';
 import { RenderMonths } from './RenderMonths';
-import { useBudgetRowDensity } from './useBudgetRowHeight';
+import { useBudgetRowDensity } from './useBudgetRowDensity';
 import { getScrollbarWidth } from './util';
 
 import { useBudgetComponents } from '.';
@@ -69,11 +70,11 @@ export const BudgetTotals = memo(function BudgetTotals({
         backgroundColor: theme.tableRowHeaderBackground,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
+        boxShadow: cardShadow,
         marginLeft: 5,
         marginRight: 5 + getScrollbarWidth(),
         borderRadius: `${radius.card}px ${radius.card}px 0 0`,
-        border: '1px solid ' + theme.border,
+        border: cardBorder,
         borderBottomColor: theme.tableBorder,
         overflow: 'hidden',
         ...styles.smallText,

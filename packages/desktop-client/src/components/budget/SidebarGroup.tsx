@@ -139,6 +139,7 @@ export function SidebarGroup({
             justifyContent: 'center',
             borderRadius: radius.sm,
             color: theme.textSecondary,
+            ':hover': { backgroundColor: theme.buttonBareBackgroundHover },
           }}
         >
           <SvgExpandArrow

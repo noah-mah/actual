@@ -14,6 +14,7 @@ import type { DragState, OnDropCallback } from '#components/sort';
 import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetRow } from './BudgetRow';
+import { cardBorder, cardShadow } from './cardSurface';
 import { ExpenseCategory } from './ExpenseCategory';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeCategory } from './IncomeCategory';
@@ -241,8 +242,8 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
           marginBottom: 10,
           backgroundColor: theme.budgetCurrentMonth, // match budget colors, not generic table colors.
           overflow: 'hidden',
-          boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
-          border: '1px solid ' + theme.border,
+          boxShadow: cardShadow,
+          border: cardBorder,
           borderTopWidth: 0,
           borderRadius: `0 0 ${radius.card}px ${radius.card}px`,
           flex: 1,

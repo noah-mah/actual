@@ -1,50 +1,74 @@
-import React, { forwardRef } from 'react';
+import React from 'react';
 import type { ComponentProps } from 'react';
 
 import { theme } from '@actual-app/components/theme';
+import * as monthUtils from '@actual-app/core/shared/months';
 
 import { Row } from '#components/table';
 
-import { useBudgetRowHeight } from './useBudgetRowHeight';
+import { useBudgetRowHeight } from './useBudgetRowDensity';
 
-// Rows set this variable on hover and while a cell in the row is being
-// edited. Cells paint their background through `budgetRowBackground`, so the
-// tint covers the sidebar and every month column without an overlay.
+// Rows set these variables on hover and while a cell in the row is being
+// edited. Cells read them, so the tint covers the sidebar and every month
+// column without an overlay.
 const TINT_VARIABLE = '--budget-row-tint';
+const FIELD_VARIABLE = '--budget-row-field';
 
 export function budgetRowBackground(fallback: string) {
   return `var(${TINT_VARIABLE}, ${fallback})`;
 }
 
+// A month cell's background: the current month is lighter than the others,
+// and the row's tint wins over both.
+export function budgetMonthBackground(month: string) {
+  return budgetRowBackground(
+    monthUtils.isCurrentMonth(month)
+      ? theme.budgetCurrentMonth
+      : theme.budgetOtherMonth,
+  );
+}
+
+// The budgeted amount shows a field background while its row is hovered,
+// so the cell reads as editable before it is clicked.
+export const budgetRowFieldBackground = `var(${FIELD_VARIABLE}, transparent)`;
+
 type BudgetRowProps = ComponentProps<typeof Row> & {
-  // Category rows tint on hover; group rows don't.
+  // Category rows tint on hover and show keyboard focus; group rows don't.
   interactive?: boolean;
   selected?: boolean;
 };
 
-export const BudgetRow = forwardRef<HTMLDivElement, BudgetRowProps>(
-  function BudgetRow(
-    { interactive = false, selected = false, style, ...props },
-    ref,
-  ) {
-    const height = useBudgetRowHeight();
+export function BudgetRow({
+  interactive = false,
+  selected = false,
+  style,
+  ...props
+}: BudgetRowProps) {
+  const height = useBudgetRowHeight();
 
-    return (
-      <Row
-        ref={ref}
-        height={height}
-        style={{
-          ...(interactive && {
-            '&:hover': { [TINT_VARIABLE]: theme.tableRowBackgroundHover },
-          }),
-          ...(selected && {
+  return (
+    <Row
+      height={height}
+      style={{
+        ...(interactive && {
+          '&:hover': {
+            [TINT_VARIABLE]: theme.tableRowBackgroundHover,
+            [FIELD_VARIABLE]: theme.inputBackground,
+          },
+          // An inset ring, so focusing a control in the row never shifts it
+          '&:has(:focus-visible)': {
+            boxShadow: `inset 0 0 0 2px ${theme.accentSubtleText}`,
+          },
+        }),
+        ...(selected && {
+          [TINT_VARIABLE]: theme.tableRowBackgroundHighlight,
+          '&:hover': {
             [TINT_VARIABLE]: theme.tableRowBackgroundHighlight,
-            '&:hover': { [TINT_VARIABLE]: theme.tableRowBackgroundHighlight },
-          }),
-          ...style,
-        }}
-        {...props}
-      />
-    );
-  },
-);
+          },
+        }),
+        ...style,
+      }}
+      {...props}
+    />
+  );
+}

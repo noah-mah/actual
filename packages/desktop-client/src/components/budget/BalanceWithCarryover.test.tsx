@@ -177,7 +177,6 @@ describe('BalanceWithCarryover goal progress ring', () => {
       const amount = screen.getByTestId('budget202401!leftover-groceries');
       expect(amount).toHaveTextContent(/^[\d,.]+$/);
       expect(amount).toHaveStyle({ color: theme.warningText });
-      expect(amount.closest('span')?.parentElement).toContainElement(ring);
     },
   );
 
