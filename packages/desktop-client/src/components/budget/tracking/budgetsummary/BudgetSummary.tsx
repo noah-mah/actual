@@ -136,12 +136,12 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           <SpaceBetween
             direction="vertical"
             gap={10}
+            align="stretch"
             style={{
-              alignSelf: 'center',
-              alignItems: 'flex-start',
+              marginInline: spacing.lg,
               borderTop: '1px solid ' + theme.border,
               borderBottom: '1px solid ' + theme.border,
-              padding: '10px 15px',
+              paddingBlock: 10,
               color: theme.textSecondary,
               marginTop: 13,
             }}
