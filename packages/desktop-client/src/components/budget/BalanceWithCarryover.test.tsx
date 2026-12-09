@@ -164,7 +164,7 @@ describe('BalanceWithCarryover goal progress ring', () => {
     ['61', { longGoal: 1, budget: 90000 }],
     ['99', { longGoal: 1, budget: 0, leftover: 64999 }],
   ] as const)(
-    'draws the ring at %s%% beside the yellow balance when underfunded',
+    'draws the ring at %s%% in a warning pill when underfunded',
     (progress, values) => {
       setSheetValues(values);
       renderBalance();
@@ -176,7 +176,8 @@ describe('BalanceWithCarryover goal progress ring', () => {
       );
       const amount = screen.getByTestId('budget202401!leftover-groceries');
       expect(amount).toHaveTextContent(/^[\d,.]+$/);
-      expect(amount).toHaveStyle({ color: theme.templateNumberUnderFunded });
+      expect(amount).toHaveStyle({ color: theme.warningText });
+      expect(amount.closest('span')?.parentElement).toContainElement(ring);
     },
   );
 

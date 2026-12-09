@@ -10,8 +10,8 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -67,8 +67,9 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           month === currentMonth
             ? theme.budgetCurrentMonth
             : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
+        boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
+        border: '1px solid ' + theme.border,
+        borderRadius: radius.card,
         marginLeft: 0,
         marginRight: 0,
         marginTop: 5,
@@ -122,8 +123,8 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
             className={css({
               textAlign: 'center',
               marginTop: 3,
-              fontSize: 18,
-              fontWeight: 500,
+              fontSize: 16,
+              fontWeight: 600,
               textDecorationSkip: 'ink',
             })}
           >
@@ -239,9 +240,10 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
             style={{
               alignSelf: 'center',
               alignItems: 'flex-start',
-              backgroundColor: theme.budgetHeaderCurrentMonth,
-              borderRadius: 4,
+              borderTop: '1px solid ' + theme.border,
+              borderBottom: '1px solid ' + theme.border,
               padding: '10px 15px',
+              color: theme.textSecondary,
               marginTop: 13,
             }}
           >
@@ -256,8 +258,7 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
               alignItems: 'center',
               padding: '10px 20px',
               justifyContent: 'space-between',
-              backgroundColor: theme.budgetHeaderCurrentMonth,
-              borderTop: '1px solid ' + theme.tableBorder,
+              borderTop: '1px solid ' + theme.border,
             }}
           >
             <Saved projected={month >= currentMonth} />

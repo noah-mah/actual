@@ -2,6 +2,7 @@ import React, { memo, useMemo, useState } from 'react';
 
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type {
   CategoryEntity,
@@ -10,9 +11,9 @@ import type {
 
 import { DropHighlightPosContext } from '#components/sort';
 import type { DragState, OnDropCallback } from '#components/sort';
-import { Row } from '#components/table';
 import { useLocalPref } from '#hooks/useLocalPref';
 
+import { BudgetRow } from './BudgetRow';
 import { ExpenseCategory } from './ExpenseCategory';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeCategory } from './IncomeCategory';
@@ -240,8 +241,10 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
           marginBottom: 10,
           backgroundColor: theme.budgetCurrentMonth, // match budget colors, not generic table colors.
           overflow: 'hidden',
-          boxShadow: styles.cardShadow,
-          borderRadius: '0 0 4px 4px',
+          boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
+          border: '1px solid ' + theme.border,
+          borderTopWidth: 0,
+          borderRadius: `0 0 ${radius.card}px ${radius.card}px`,
           flex: 1,
         }}
       >
@@ -250,8 +253,8 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
           switch (item.type) {
             case 'new-group':
               content = (
-                <Row
-                  style={{ backgroundColor: theme.budgetHeaderCurrentMonth }}
+                <BudgetRow
+                  style={{ backgroundColor: theme.budgetCurrentMonth }}
                 >
                   <SidebarGroup
                     group={{ id: 'new', name: '' }}
@@ -261,12 +264,12 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
                     onHideNewGroup={onHideNewGroup}
                     onEdit={onEditName}
                   />
-                </Row>
+                </BudgetRow>
               );
               break;
             case 'new-category':
               content = (
-                <Row>
+                <BudgetRow>
                   <SidebarCategory
                     innerRef={null}
                     category={{
@@ -282,7 +285,7 @@ export const BudgetCategories = memo<BudgetCategoriesProps>(
                     onHideNewCategory={onHideNewCategory}
                     onEditName={onEditName!}
                   />
-                </Row>
+                </BudgetRow>
               );
               break;
 

@@ -47,6 +47,8 @@ export type SyncedPrefs = Partial<
     | 'sidebar-menu-items'
     | 'sidebar-start-page'
     | 'sync-transfer-date'
+    // Budget table row height: 'comfortable' (40px, default) or 'compact' (32px)
+    | 'budget-row-density'
     // Number of minutes between automatic bank syncs. '0' (or unset) disables
     // automatic syncing.
     | 'bank-sync-interval'

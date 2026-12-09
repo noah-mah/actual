@@ -30,6 +30,7 @@ import { SheetNameProvider } from '#hooks/useSheetName';
 import { useSpreadsheet } from '#hooks/useSpreadsheet';
 import { useSyncedPref } from '#hooks/useSyncedPref';
 
+import { BudgetTableSkeleton } from './BudgetTableSkeleton';
 import { AutoSizingBudgetTable } from './DynamicBudgetTable';
 import * as envelopeBudget from './envelope/EnvelopeBudgetComponents';
 import { EnvelopeBudgetProvider } from './envelope/EnvelopeBudgetContext';
@@ -172,7 +173,7 @@ export function Budget() {
   };
 
   if (!initialized || !bounds || !categoryGroups) {
-    return null;
+    return <BudgetTableSkeleton />;
   }
 
   let table;

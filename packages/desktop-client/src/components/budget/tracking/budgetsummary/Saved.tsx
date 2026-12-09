@@ -72,7 +72,10 @@ export function Saved({ projected, style }: SavedProps) {
       >
         <View
           className={css({
-            fontSize: 25,
+            ...styles.veryLargeText,
+            ...styles.tnum,
+            fontWeight: 700,
+            letterSpacing: '-0.025em',
             color: projected
               ? theme.templateNumberUnderFunded
               : isNegative

@@ -6,6 +6,7 @@ import type {
 } from 'react';
 
 import { SvgArrowThinRight } from '@actual-app/components/icons/v1';
+import { Pill } from '@actual-app/components/pill';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
@@ -151,6 +152,19 @@ export function BalanceWithCarryover({
           decimalPlaces,
         );
 
+  // Overspent and underfunded balances read as a status, so they sit in a
+  // pill; other balances stay plain text.
+  const getPillVariant = (balanceValue: number) => {
+    const { color } = getBalanceAmountStyle(balanceValue);
+    if (color === theme.budgetNumberNegative) {
+      return 'error' as const;
+    }
+    if (color === theme.templateNumberUnderFunded) {
+      return 'warning' as const;
+    }
+    return null;
+  };
+
   const paymentStatusDescription =
     useCreditCardPaymentStatusDescription(categoryId);
 
@@ -170,6 +184,17 @@ export function BalanceWithCarryover({
     <CellValue binding={balance} type="financial" {...props}>
       {({ type, name, value: balanceValue }) => {
         const ringProgress = getRingProgress(balanceValue);
+        // Income shows what was received rather than a balance, so it stays
+        // plain text.
+        const pillVariant =
+          children || isIncome ? null : getPillVariant(balanceValue);
+        const ring = ringProgress != null && (
+          <GoalProgressRing
+            progress={ringProgress}
+            size={pillVariant ? 12 : undefined}
+            style={pillVariant ? undefined : { order: -1, marginRight: 4 }}
+          />
+        );
         return (
           <>
             <View
@@ -194,6 +219,18 @@ export function BalanceWithCarryover({
                   },
                   ringProgress,
                 )
+              ) : pillVariant ? (
+                <Pill variant={pillVariant} icon={ring || undefined}>
+                  <CellValueText
+                    type={type}
+                    name={name}
+                    value={balanceValue}
+                    className={css([
+                      getDefaultClassName(balanceValue),
+                      { color: 'inherit' },
+                    ])}
+                  />
+                </Pill>
               ) : (
                 <CellValueText
                   type={type}
@@ -203,14 +240,7 @@ export function BalanceWithCarryover({
                 />
               )}
             </View>
-            {!children && ringProgress != null && (
-              // Drawn before the amount, after it in the DOM so the button
-              // reads as the amount followed by its status
-              <GoalProgressRing
-                progress={ringProgress}
-                style={{ order: -1, marginRight: 4 }}
-              />
-            )}
+            {!children && !pillVariant && ring}
 
             {carryoverValue && (
               <CarryoverIndicatorComponent

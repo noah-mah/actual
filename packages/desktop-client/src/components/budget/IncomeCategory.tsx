@@ -2,13 +2,14 @@
 import React from 'react';
 import type { ComponentProps } from 'react';
 
+import { theme } from '@actual-app/components/theme';
 import type { CategoryEntity } from '@actual-app/core/types/models';
 
 import { DropHighlight, useDraggable, useDroppable } from '#components/sort';
 import type { OnDragChangeCallback, OnDropCallback } from '#components/sort';
-import { Row } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetRow, budgetRowBackground } from './BudgetRow';
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
 
@@ -58,11 +59,14 @@ export function IncomeCategory({
   const { IncomeCategoryComponent: MonthComponent } = useBudgetComponents();
 
   return (
-    <Row
+    <BudgetRow
       innerRef={dropRef}
       collapsed
+      interactive
+      selected={editingCell?.id === cat.id}
       style={{
         opacity: cat.hidden ? 0.5 : undefined,
+        backgroundColor: budgetRowBackground(theme.budgetCurrentMonth),
       }}
     >
       <DropHighlight pos={dropPos} offset={{ top: 1 }} />
@@ -97,6 +101,6 @@ export function IncomeCategory({
           />
         )}
       </RenderMonths>
-    </Row>
+    </BudgetRow>
   );
 }

@@ -15,9 +15,9 @@ import type {
   OnDragChangeCallback,
   OnDropCallback,
 } from '#components/sort';
-import { Row } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetRow, budgetRowBackground } from './BudgetRow';
 import { RenderMonths } from './RenderMonths';
 import { SidebarCategory } from './SidebarCategory';
 
@@ -75,11 +75,13 @@ export function ExpenseCategory({
   const { ExpenseCategoryComponent: MonthComponent } = useBudgetComponents();
 
   return (
-    <Row
+    <BudgetRow
       innerRef={dropRef}
       collapsed
+      interactive
+      selected={editingCell?.id === cat.id}
       style={{
-        backgroundColor: theme.budgetCurrentMonth,
+        backgroundColor: budgetRowBackground(theme.budgetCurrentMonth),
         opacity: cat.hidden || categoryGroup?.hidden ? 0.5 : undefined,
       }}
     >
@@ -119,6 +121,6 @@ export function ExpenseCategory({
           )}
         </RenderMonths>
       </View>
-    </Row>
+    </BudgetRow>
   );
 }

@@ -82,8 +82,10 @@ export function ToBudgetAmount({
               data-cellname={sheetName}
               className={css([
                 styles.veryLargeText,
+                styles.tnum,
                 {
-                  fontWeight: 400,
+                  fontWeight: 700,
+                  letterSpacing: '-0.025em',
                   userSelect: 'none',
                   cursor: onClick ? 'pointer' : 'default',
                   color: isPositive

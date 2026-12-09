@@ -9,6 +9,7 @@ import { SvgCheveronDown } from '@actual-app/components/icons/v1';
 import { Menu } from '@actual-app/components/menu';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import type {
@@ -127,17 +128,28 @@ export function SidebarGroup({
       }}
     >
       {!dragPreview && (
-        <SvgExpandArrow
-          width={8}
-          height={8}
+        <View
           style={{
-            marginRight: 5,
-            marginLeft: 5,
+            width: 20,
+            height: 20,
+            marginLeft: 3,
+            marginRight: 4,
             flexShrink: 0,
-            transition: 'transform .1s',
-            transform: collapsed ? 'rotate(-90deg)' : '',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: radius.sm,
+            color: theme.textSecondary,
           }}
-        />
+        >
+          <SvgExpandArrow
+            width={14}
+            height={14}
+            style={{
+              transition: 'transform .1s',
+              transform: collapsed ? 'rotate(-90deg)' : '',
+            }}
+          />
+        </View>
       )}
       <div
         style={{
@@ -201,7 +213,7 @@ export function SidebarGroup({
       style={{
         ...style,
         width: 200 + 100 * categoryExpandedState,
-        backgroundColor: theme.budgetHeaderCurrentMonth,
+        backgroundColor: theme.budgetCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {
           display: 'none',
@@ -244,7 +256,7 @@ export function SidebarGroup({
         onBlur={() => onEdit(null)}
         style={{ fontWeight: 600 }}
         inputProps={{
-          style: { marginLeft: 20 },
+          style: { marginLeft: 27 },
           placeholder: temporary ? t('New group name') : '',
         }}
       />

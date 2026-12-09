@@ -12,11 +12,13 @@ import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
 import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
+import { budgetRowBackground } from '#components/budget/BudgetRow';
 import { makeAmountGrey } from '#components/budget/util';
 import { NotesButton } from '#components/NotesButton';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -66,12 +68,12 @@ const EnvelopeSheetCell = <FieldName extends SheetFields<'envelope-budget'>>(
 
 const headerLabelStyle: CSSProperties = {
   flex: 1,
-  padding: '0 5px',
+  padding: '0 12px',
   textAlign: 'right',
 };
 
 const cellStyle: CSSProperties = {
-  color: theme.tableHeaderText,
+  color: theme.text,
   fontWeight: 600,
 };
 
@@ -82,13 +84,12 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         flex: 1,
         flexDirection: 'row',
         marginRight: styles.monthRightPadding,
-        paddingTop: 10,
-        paddingBottom: 10,
-        backgroundColor: theme.budgetCurrentMonth,
+        paddingTop: 8,
+        paddingBottom: 8,
       }}
     >
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.textSecondary }}>
           <Trans>Budgeted</Trans>
         </Text>
         <EnvelopeCellValue
@@ -101,7 +102,7 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         </EnvelopeCellValue>
       </View>
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.textSecondary }}>
           <Trans>Spent</Trans>
         </Text>
         <EnvelopeCellValue binding={envelopeBudget.totalSpent} type="financial">
@@ -109,7 +110,7 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         </EnvelopeCellValue>
       </View>
       <View style={headerLabelStyle}>
-        <Text style={{ color: theme.tableHeaderText }}>
+        <Text style={{ color: theme.textSecondary }}>
           <Trans>Balance</Trans>
         </Text>
         <EnvelopeCellValue
@@ -127,7 +128,7 @@ export function IncomeHeaderMonth() {
   return (
     <Row
       style={{
-        color: theme.tableHeaderText,
+        color: theme.textSecondary,
         alignItems: 'center',
         paddingRight: 10,
         backgroundColor: theme.budgetCurrentMonth,
@@ -182,9 +183,11 @@ export const ExpenseGroupMonth = memo(function ExpenseGroupMonth({
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetHeaderCurrentMonth
-          : theme.budgetHeaderOtherMonth,
+        backgroundColor: budgetRowBackground(
+          monthUtils.isCurrentMonth(month)
+            ? theme.budgetCurrentMonth
+            : theme.budgetOtherMonth,
+        ),
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -379,9 +382,11 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: monthUtils.isCurrentMonth(month)
-          ? theme.budgetCurrentMonth
-          : theme.budgetOtherMonth,
+        backgroundColor: budgetRowBackground(
+          monthUtils.isCurrentMonth(month)
+            ? theme.budgetCurrentMonth
+            : theme.budgetOtherMonth,
+        ),
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -518,12 +523,11 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
           textAlign="right"
           valueStyle={{
             cursor: 'default',
-            margin: 1,
-            padding: '0 4px',
-            borderRadius: 4,
+            margin: 4,
+            padding: '0 8px',
+            borderRadius: radius.buttonSm,
             ':hover': {
-              boxShadow: 'inset 0 0 0 1px ' + theme.pageTextSubdued, //remove mobile color variable
-              backgroundColor: theme.budgetCurrentMonth,
+              backgroundColor: theme.inputBackground,
             },
           }}
           valueProps={{
@@ -538,7 +542,8 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
               onEdit(null);
             },
             style: {
-              backgroundColor: theme.budgetCurrentMonth,
+              margin: 4,
+              borderRadius: radius.buttonSm,
             },
           }}
           onSave={(parsedIntegerAmount: number | null) => {
@@ -687,9 +692,11 @@ export function IncomeGroupMonth({ month }: IncomeGroupMonthProps) {
           fontWeight: 600,
           paddingRight: styles.monthRightPadding,
           ...styles.tnum,
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetHeaderCurrentMonth
-            : theme.budgetHeaderOtherMonth,
+          backgroundColor: budgetRowBackground(
+            monthUtils.isCurrentMonth(month)
+              ? theme.budgetCurrentMonth
+              : theme.budgetOtherMonth,
+          ),
         }}
         valueProps={{
           binding: envelopeBudget.groupIncomeReceived,
@@ -736,9 +743,11 @@ export function IncomeCategoryMonth({
         style={{
           textAlign: 'right',
           ...(isLast && { borderBottomWidth: 0 }),
-          backgroundColor: monthUtils.isCurrentMonth(month)
-            ? theme.budgetCurrentMonth
-            : theme.budgetOtherMonth,
+          backgroundColor: budgetRowBackground(
+            monthUtils.isCurrentMonth(month)
+              ? theme.budgetCurrentMonth
+              : theme.budgetOtherMonth,
+          ),
         }}
       >
         <View

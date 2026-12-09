@@ -12,11 +12,13 @@ import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { RenderMonths } from './RenderMonths';
+import { useBudgetRowDensity } from './useBudgetRowHeight';
 import { getScrollbarWidth } from './util';
 
 import { useBudgetComponents } from '.';
@@ -37,6 +39,7 @@ export const BudgetTotals = memo(function BudgetTotals({
     useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [rowDensity, setRowDensity] = useBudgetRowDensity();
   const triggerRef = useRef(null);
 
   const cycleExpandedState = () => {
@@ -63,14 +66,18 @@ export const BudgetTotals = memo(function BudgetTotals({
     <View
       data-testid="budget-totals"
       style={{
-        backgroundColor: theme.budgetCurrentMonth, //use budget colors, not generic table colors
+        backgroundColor: theme.tableRowHeaderBackground,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: styles.cardShadow,
+        boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
         marginLeft: 5,
         marginRight: 5 + getScrollbarWidth(),
-        borderRadius: '4px 4px 0 0',
-        borderBottom: '1px solid ' + theme.tableBorder,
+        borderRadius: `${radius.card}px ${radius.card}px 0 0`,
+        border: '1px solid ' + theme.border,
+        borderBottomColor: theme.tableBorder,
+        overflow: 'hidden',
+        ...styles.smallText,
+        fontWeight: 500,
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -83,10 +90,10 @@ export const BudgetTotals = memo(function BudgetTotals({
       <View
         style={{
           width: 200 + 100 * categoryExpandedState,
-          color: theme.tableHeaderText,
+          color: theme.textSecondary,
           justifyContent: 'center',
-          paddingLeft: 5,
-          paddingRight: 5,
+          paddingLeft: 8,
+          paddingRight: 8,
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -159,6 +166,10 @@ export const BudgetTotals = memo(function BudgetTotals({
                 expandAllCategories();
               } else if (type === 'collapseAllCategories') {
                 collapseAllCategories();
+              } else if (type === 'compact-rows') {
+                setRowDensity(
+                  rowDensity === 'compact' ? 'comfortable' : 'compact',
+                );
               }
               setMenuOpen(false);
             }}
@@ -174,6 +185,12 @@ export const BudgetTotals = memo(function BudgetTotals({
               {
                 name: 'collapseAllCategories',
                 text: t('Collapse all'),
+              },
+              Menu.line,
+              {
+                name: 'compact-rows',
+                text: t('Compact rows'),
+                toggle: rowDensity === 'compact',
               },
             ]}
           />

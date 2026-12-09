@@ -8,8 +8,8 @@ import {
   SvgArrowButtonUp1,
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -70,8 +70,9 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           month === currentMonth
             ? theme.budgetCurrentMonth
             : theme.budgetOtherMonth,
-        boxShadow: styles.cardShadow,
-        borderRadius: 6,
+        boxShadow: `0 1px 2px ${theme.buttonNormalContactShadow}`,
+        border: '1px solid ' + theme.border,
+        borderRadius: radius.card,
         marginLeft: 0,
         marginRight: 0,
         marginTop: 5,
@@ -126,8 +127,8 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               {
                 textAlign: 'center',
                 marginTop: 3,
-                fontSize: 18,
-                fontWeight: 500,
+                fontSize: 16,
+                fontWeight: 600,
                 textDecorationSkip: 'ink',
               },
               currentMonth === month && { fontWeight: 'bold' },
@@ -254,8 +255,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               alignItems: 'center',
               padding: '10px 20px',
               justifyContent: 'space-between',
-              backgroundColor: theme.budgetCurrentMonth,
-              borderTop: '1px solid ' + theme.tableBorder,
+              borderTop: '1px solid ' + theme.border,
             }}
           >
             <ToBudget
@@ -272,10 +272,11 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               style={{
                 padding: '5px 0',
                 marginTop: 17,
-                backgroundColor: theme.budgetHeaderCurrentMonth,
+                margin: '0 16px',
                 borderTopWidth: 1,
                 borderBottomWidth: 1,
-                borderColor: theme.tableBorder,
+                borderColor: theme.border,
+                color: theme.textSecondary,
               }}
             />
             <View style={{ margin: '23px 0' }}>
