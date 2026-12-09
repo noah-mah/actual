@@ -702,15 +702,58 @@ export const colors = {
   checkboxBorderSelected: { all: { ref: 'accent' } },
   checkboxShadowSelected: { all: { ref: 'accentBorder' } },
   checkboxToggleBackground: {
-    light: 'gray400',
-    dark: 'gray700',
-    midnight: 'gray400',
+    light: 'gray100',
+    dark: 'navy900',
+    midnight: 'gray900',
+    description: 'Track of a toggle that is off.',
   },
-  checkboxToggleBackgroundSelected: { all: { ref: 'accent' } },
-  checkboxToggleDisabled: {
+  checkboxToggleBorder: {
     light: 'gray200',
-    dark: 'gray400',
-    midnight: 'gray700',
+    dark: 'navy500',
+    midnight: 'gray500',
+    description: "Inner outline of an off toggle's track and thumb dot.",
+  },
+  checkboxToggleIndicator: {
+    light: 'gray100',
+    dark: 'navy800',
+    midnight: 'gray600',
+    description: 'Dot in the thumb of a toggle that is off.',
+  },
+  checkboxToggleBackgroundSelected: {
+    all: 'purple500',
+    description:
+      'Track of a toggle that is on, and the bottom of its gradient.',
+  },
+  checkboxToggleBackgroundSelectedTop: {
+    all: 'purple400',
+    description:
+      "Top of an on toggle's track gradient, and the bottom of its thumb dot.",
+  },
+  checkboxToggleBorderSelected: {
+    all: 'purple400',
+    description: "Inner outline of an on toggle's track.",
+  },
+  checkboxToggleHighlightSelected: {
+    all: 'purple200',
+    description: "Inner top highlight of an on toggle's track.",
+  },
+  checkboxToggleIndicatorSelected: {
+    all: 'purple600',
+    description: 'Dot in the thumb of a toggle that is on, and its outline.',
+  },
+  checkboxToggleThumb: {
+    all: 'white',
+    description: 'Toggle thumb, and the top of its gradient.',
+  },
+  checkboxToggleThumbShade: {
+    all: 'gray50',
+    description: "Bottom of the toggle thumb's gradient.",
+  },
+  checkboxToggleThumbShadow: {
+    light: { raw: '#0000000d' },
+    dark: { raw: '#0000002e' },
+    midnight: { raw: '#0000002e' },
+    description: 'Contact shadow under the toggle thumb.',
   },
 
   pillBackground: { light: 'navy150', dark: 'navy800', midnight: 'gray500' },
