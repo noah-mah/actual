@@ -16,8 +16,7 @@ const shadowLarge = {
 // Shared shadow for floating surfaces (Popover, Tooltip). Paper draws it
 // with --color-button-normal-contact-shadow, which card 03 (Button) adds to
 // the theme.
-// TODO(design-refresh 03): switch to theme.buttonNormalContactShadow.
-const overlayShadowColor = `color-mix(in srgb, ${theme.buttonNormalShadow} 25%, transparent)`;
+const overlayShadowColor = theme.buttonNormalContactShadow;
 
 const shadowOverlay = {
   boxShadow: `0 1px 1px ${overlayShadowColor}, 0 4px 8px ${overlayShadowColor}`,
