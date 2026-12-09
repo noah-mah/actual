@@ -180,6 +180,15 @@ describe('BalanceWithCarryover goal progress ring', () => {
     },
   );
 
+  it('puts an overspent balance in an error pill without a ring', () => {
+    setSheetValues({ budget: 65000, leftover: -2500 });
+    renderBalance();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByTestId('budget202401!leftover-groceries')).toHaveStyle({
+      color: theme.errorText,
+    });
+  });
+
   it.each([
     ['funded', { budget: 65000, leftover: 65000 }, true],
     ['overfunded', { budget: 90000, leftover: 90000 }, true],

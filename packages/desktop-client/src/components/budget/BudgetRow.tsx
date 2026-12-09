@@ -1,4 +1,3 @@
-import React from 'react';
 import type { ComponentProps } from 'react';
 
 import { theme } from '@actual-app/components/theme';
@@ -55,8 +54,10 @@ export function BudgetRow({
             [TINT_VARIABLE]: theme.tableRowBackgroundHover,
             [FIELD_VARIABLE]: theme.inputBackground,
           },
-          // An inset ring, so focusing a control in the row never shifts it
-          '&:has(:focus-visible)': {
+          // An inset ring, so focusing a control in the row never shifts it.
+          // Text inputs match :focus-visible even when clicked, and editing
+          // already shows the selected tint and the Input's own focus ring.
+          '&:has(:focus-visible:not(input))': {
             boxShadow: `inset 0 0 0 2px ${theme.accentSubtleText}`,
           },
         }),

@@ -13,8 +13,8 @@ import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
 
-import { cardSurface } from '#components/budget/cardSurface';
 import { useEnvelopeBudget } from '#components/budget/envelope/EnvelopeBudgetContext';
+import { cardSurface } from '#components/budget/styles';
 import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
 import { SheetNameProvider } from '#hooks/useSheetName';

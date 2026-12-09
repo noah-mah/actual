@@ -10,15 +10,14 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
-import { cardBorder, cardShadow } from './cardSurface';
 import { RenderMonths } from './RenderMonths';
+import { cardBorder, cardShadow, secondaryLabelStyle } from './styles';
 import { useBudgetRowDensity } from './useBudgetRowDensity';
 import { getScrollbarWidth } from './util';
 
@@ -77,8 +76,7 @@ export const BudgetTotals = memo(function BudgetTotals({
         border: cardBorder,
         borderBottomColor: theme.tableBorder,
         overflow: 'hidden',
-        ...styles.smallText,
-        fontWeight: 500,
+        ...secondaryLabelStyle,
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -167,7 +165,7 @@ export const BudgetTotals = memo(function BudgetTotals({
                 expandAllCategories();
               } else if (type === 'collapseAllCategories') {
                 collapseAllCategories();
-              } else if (type === 'compact-rows') {
+              } else if (type === 'compactRows') {
                 setRowDensity(
                   rowDensity === 'compact' ? 'comfortable' : 'compact',
                 );
@@ -189,7 +187,7 @@ export const BudgetTotals = memo(function BudgetTotals({
               },
               Menu.line,
               {
-                name: 'compact-rows',
+                name: 'compactRows',
                 text: t('Compact rows'),
                 toggle: rowDensity === 'compact',
               },

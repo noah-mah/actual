@@ -18,7 +18,7 @@ colors:
 typography:
   display:
     fontFamily: 'Inter Variable, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
-    fontSize: '30px'
+    fontSize: '32px'
     fontWeight: 600
   headline:
     fontFamily: 'Inter Variable, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
@@ -131,7 +131,7 @@ All hex values in this file (frontmatter included) are the light-theme palette m
 
 ### Hierarchy
 
-- **Display** (600, 30px): Page-level headings and large balances. Rare.
+- **Display** (600, 32px): Page-level headings. Large balances, such as a budget summary's result, use 700 with a 36px line height, −0.025em tracking and tabular figures. Rare.
 - **Headline** (700, 20px, 0.5px letter-spacing): Section titles.
 - **Title** (500, 15px): Emphasized in-table and card text.
 - **Sheet title** (600, 18px): Centred title of a mobile bottom sheet. Mobile only.
@@ -186,7 +186,7 @@ Utilitarian and quick: compact paddings, instant state feedback, built for daily
 
 ### Spacing and Radius Scale
 
-Spacing comes from the `spacing` scale in `packages/component-library/src/tokens.ts`, a 4px grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24. Radius comes from `radius` in the same file: `sm` 4, `sheet` 18, `pill` 999. New code uses these tokens. Many existing screens predate the scale and use 5, 10, 15 and 20px values, and table containers use a 6px radius that has no token.
+Spacing comes from the `spacing` scale in `packages/component-library/src/tokens.ts`, a 4px grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24. Radius comes from `radius` in the same file: `sm` 4, `buttonSm` 8, `buttonMd` 10, `card` 16, `sheet` 18, `pill` 999. New code uses these tokens. Many existing screens predate the scale and use 5, 10, 15 and 20px values, and table containers use a 6px radius that has no token.
 
 ### Buttons
 
@@ -217,6 +217,7 @@ Spacing comes from the `spacing` scale in `packages/component-library/src/tokens
 ### Pills / Chips
 
 - **Style:** Editor pills: tinted background, 4px radius, 3px 5px padding. Used for rule conditions and inline tokens
+- **Status pills** (`Pill`): 22px tall, pill radius, 6px side padding, 13px medium tabular text, `errorBackground`/`errorText` or `warningBackground`/`warningText`, with an optional leading icon such as the goal ring. Used for overspent and underfunded budget balances
 
 ### Signature Component: The Money Table
 

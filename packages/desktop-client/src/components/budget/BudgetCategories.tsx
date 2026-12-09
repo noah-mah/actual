@@ -14,7 +14,6 @@ import type { DragState, OnDropCallback } from '#components/sort';
 import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetRow } from './BudgetRow';
-import { cardBorder, cardShadow } from './cardSurface';
 import { ExpenseCategory } from './ExpenseCategory';
 import { ExpenseGroup } from './ExpenseGroup';
 import { IncomeCategory } from './IncomeCategory';
@@ -22,6 +21,7 @@ import { IncomeGroup } from './IncomeGroup';
 import { IncomeHeader } from './IncomeHeader';
 import { SidebarCategory } from './SidebarCategory';
 import { SidebarGroup } from './SidebarGroup';
+import { cardBorder, cardShadow } from './styles';
 import { separateGroups } from './util';
 
 type BudgetItem =

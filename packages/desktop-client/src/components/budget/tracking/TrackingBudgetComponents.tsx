@@ -13,7 +13,6 @@ import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 import { t } from 'i18next';
@@ -24,7 +23,7 @@ import {
   budgetRowFieldBackground,
 } from '#components/budget/BudgetRow';
 import { GoalStatus } from '#components/budget/GoalStatus';
-import { useBudgetRowMetrics } from '#components/budget/useBudgetRowDensity';
+import { useBudgetAmountFieldStyles } from '#components/budget/useBudgetRowDensity';
 import { makeAmountGrey } from '#components/budget/util';
 import { NotesButton } from '#components/NotesButton';
 import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
@@ -370,14 +369,7 @@ export const CategoryMonth = memo(function CategoryMonth({
   const showsIncomeGoal =
     category.is_income && isGoalTemplatesEnabled && goal != null;
 
-  const { fieldHeight, fieldMargin } = useBudgetRowMetrics();
-  // The amount sits in a field that fills the row height minus fieldMargin,
-  // shown while the row is hovered and replaced by the Input when editing.
-  const amountFieldStyle = {
-    margin: `${fieldMargin}px 4px`,
-    padding: '0 8px',
-    borderRadius: radius.buttonSm,
-  };
+  const amountFieldStyles = useBudgetAmountFieldStyles();
 
   return (
     <View
@@ -528,7 +520,7 @@ export const CategoryMonth = memo(function CategoryMonth({
           style={{ ...(editing && { zIndex: 100 }), ...styles.tnum }}
           textAlign="right"
           valueStyle={{
-            ...amountFieldStyle,
+            ...amountFieldStyles.value,
             cursor: 'default',
             backgroundColor: budgetRowFieldBackground,
           }}
@@ -543,7 +535,7 @@ export const CategoryMonth = memo(function CategoryMonth({
             onBlur: () => {
               onEdit(null);
             },
-            style: { ...amountFieldStyle, height: fieldHeight },
+            style: amountFieldStyles.input,
           }}
           onSave={(parsedIntegerAmount: number | null) => {
             onBudgetAction(month, 'budget-amount', {

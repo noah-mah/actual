@@ -5,7 +5,7 @@ import { css, cx } from '@emotion/css';
 import { styles } from './styles';
 import type { CSSProperties } from './styles';
 import { theme } from './theme';
-import { radius } from './tokens';
+import { radius, spacing } from './tokens';
 
 export type PillVariant = 'error' | 'warning';
 
@@ -17,6 +17,10 @@ type PillProps = {
   className?: string;
   style?: CSSProperties;
 };
+
+// Paper's status pill is 6px from its edge to the text, between the xs and
+// sm steps of the spacing scale.
+const PADDING_X = spacing.xs + spacing.xxs;
 
 const variantStyles: Record<PillVariant, CSSProperties> = {
   error: {
@@ -38,11 +42,11 @@ export function Pill({ variant, icon, children, className, style }: PillProps) {
         css({
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 4,
+          gap: spacing.xs,
           flexShrink: 0,
           height: 22,
-          paddingLeft: icon ? 4 : 6,
-          paddingRight: 6,
+          paddingLeft: icon ? spacing.xs : PADDING_X,
+          paddingRight: PADDING_X,
           borderRadius: radius.pill,
           ...styles.smallText,
           fontWeight: 500,

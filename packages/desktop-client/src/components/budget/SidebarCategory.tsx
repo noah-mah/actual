@@ -99,12 +99,7 @@ export function SidebarCategory({
       }}
       ref={triggerRef}
     >
-      <TextOneLine
-        data-testid="category-name"
-        style={isHidden ? { color: theme.tableTextInactive } : undefined}
-      >
-        {category.name}
-      </TextOneLine>
+      <TextOneLine data-testid="category-name">{category.name}</TextOneLine>
       {isHidden && (
         <SvgViewHide
           aria-label={t('Hidden')}
