@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 
@@ -153,18 +154,24 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
         {collapsed ? (
           <View
             style={{
-              alignItems: 'center',
-              padding: '10px 20px',
-              justifyContent: 'space-between',
+              padding: `10px ${spacing.lg}px`,
               borderTop: '1px solid ' + theme.border,
             }}
           >
-            <Saved projected={month >= currentMonth} />
+            <Saved
+              projected={month >= currentMonth}
+              style={{ alignItems: 'flex-start' }}
+            />
           </View>
         ) : (
           <Saved
             projected={month >= currentMonth}
-            style={{ marginTop: 13, marginBottom: 20 }}
+            style={{
+              alignItems: 'flex-start',
+              paddingInline: spacing.lg,
+              marginTop: 13,
+              marginBottom: 20,
+            }}
           />
         )}
       </SheetNameProvider>

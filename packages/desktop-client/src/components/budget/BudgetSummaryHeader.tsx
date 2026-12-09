@@ -44,17 +44,35 @@ export function BudgetSummaryHeader({
   return (
     <View
       style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
         padding: `0 ${spacing.lg}px`,
         ...(collapsed
           ? { margin: `${spacing.md}px 0` }
           : { marginTop: spacing.lg }),
       }}
     >
+      <div
+        className={css([
+          {
+            minWidth: 0,
+            overflowWrap: 'anywhere',
+            fontSize: 16,
+            fontWeight: 600,
+            textDecorationSkip: 'ink',
+          },
+          emphasized && { fontWeight: 'bold' },
+        ])}
+      >
+        {monthUtils.format(month, 'MMMM', locale)}
+      </div>
+
       <View
         style={{
-          position: 'absolute',
-          left: spacing.md,
-          top: 0,
+          flexShrink: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
         }}
       >
         <Button
@@ -72,32 +90,6 @@ export function BudgetSummaryHeader({
             style={{ color: theme.textSecondary }}
           />
         </Button>
-      </View>
-
-      <div
-        className={css([
-          {
-            textAlign: 'center',
-            marginTop: 3,
-            fontSize: 16,
-            fontWeight: 600,
-            textDecorationSkip: 'ink',
-          },
-          emphasized && { fontWeight: 'bold' },
-        ])}
-      >
-        {monthUtils.format(month, 'MMMM', locale)}
-      </div>
-
-      <View
-        style={{
-          position: 'absolute',
-          right: spacing.md,
-          top: 0,
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}
-      >
         <View>
           <NotesButton
             id={`budget-${month}`}

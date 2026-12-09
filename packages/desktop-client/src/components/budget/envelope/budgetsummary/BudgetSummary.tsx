@@ -150,13 +150,12 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
         {collapsed ? (
           <View
             style={{
-              alignItems: 'center',
-              padding: '10px 20px',
-              justifyContent: 'space-between',
+              padding: `10px ${spacing.lg}px`,
               borderTop: '1px solid ' + theme.border,
             }}
           >
             <ToBudget
+              style={{ alignItems: 'flex-start' }}
               prevMonthName={prevMonthName}
               month={month}
               onBudgetAction={onBudgetAction}
@@ -178,6 +177,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
             />
             <View style={{ padding: spacing.lg }}>
               <ToBudget
+                style={{ alignItems: 'flex-start' }}
                 prevMonthName={prevMonthName}
                 month={month}
                 onBudgetAction={onBudgetAction}
