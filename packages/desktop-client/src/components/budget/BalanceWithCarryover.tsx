@@ -6,7 +6,10 @@ import type {
 } from 'react';
 
 import { SvgArrowThinRight } from '@actual-app/components/icons/v1';
+import { Pill } from '@actual-app/components/pill';
+import type { PillVariant } from '@actual-app/components/pill';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
@@ -23,7 +26,11 @@ import type { Binding } from '#spreadsheet';
 
 import { GoalProgressRing } from './GoalProgressRing';
 import { GoalStatus } from './GoalStatus';
-import { getGoalRingProgress, makeBalanceAmountStyle } from './util';
+import {
+  balanceStatusStyle,
+  getBalanceStatus,
+  getGoalRingProgress,
+} from './util';
 
 type CarryoverIndicatorProps = {
   style?: CSSProperties;
@@ -141,35 +148,49 @@ export function BalanceWithCarryover({
   // card is underfunded. An overspent one shows as overspent instead.
   const isPaymentUnderfunded = !!paymentStatus && paymentStatus.underfunded > 0;
 
-  const getBalanceAmountStyle = (balanceValue: number) =>
-    isPaymentUnderfunded && balanceValue >= 0
-      ? { color: theme.templateNumberUnderFunded }
-      : makeBalanceAmountStyle(
-          balanceValue,
-          canShowGoal ? goalValue : null,
-          getHave(balanceValue),
-          decimalPlaces,
-        );
-
   const paymentStatusDescription =
     useCreditCardPaymentStatusDescription(categoryId);
-
-  const getDefaultClassName = (balanceValue: number) =>
-    css({
-      ...getBalanceAmountStyle(balanceValue),
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      textAlign: 'right',
-      ...(!isDisabled && {
-        cursor: 'pointer',
-        ':hover': { textDecoration: 'underline' },
-      }),
-    });
 
   return (
     <CellValue binding={balance} type="financial" {...props}>
       {({ type, name, value: balanceValue }) => {
         const ringProgress = getRingProgress(balanceValue);
+        // Income shows what was received rather than a balance, so it stays
+        // plain text.
+        const status =
+          isPaymentUnderfunded && balanceValue >= 0
+            ? 'underfunded'
+            : getBalanceStatus(
+                balanceValue,
+                canShowGoal ? goalValue : null,
+                getHave(balanceValue),
+                decimalPlaces,
+              );
+        const amountStyle = balanceStatusStyle[status];
+        let pillVariant: PillVariant | undefined;
+        if (!children && !isIncome) {
+          if (status === 'overspent') pillVariant = 'error';
+          else if (status === 'underfunded') pillVariant = 'warning';
+        }
+        const className = css({
+          color: pillVariant ? 'inherit' : amountStyle.color,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          textAlign: 'right',
+          ...(!isDisabled && {
+            cursor: 'pointer',
+            ':hover': { textDecoration: 'underline' },
+          }),
+        });
+        const ring = ringProgress != null && (
+          <GoalProgressRing
+            progress={ringProgress}
+            size={pillVariant ? 12 : undefined}
+            style={
+              pillVariant ? undefined : { order: -1, marginRight: spacing.xs }
+            }
+          />
+        );
         return (
           <>
             <View
@@ -190,32 +211,32 @@ export function BalanceWithCarryover({
                     type,
                     name,
                     value: balanceValue,
-                    className: getDefaultClassName(balanceValue),
+                    className,
                   },
                   ringProgress,
                 )
+              ) : pillVariant ? (
+                <Pill variant={pillVariant} icon={ring || undefined}>
+                  <CellValueText
+                    type={type}
+                    name={name}
+                    value={balanceValue}
+                    className={className}
+                  />
+                </Pill>
               ) : (
                 <CellValueText
                   type={type}
                   name={name}
                   value={balanceValue}
-                  className={getDefaultClassName(balanceValue)}
+                  className={className}
                 />
               )}
             </View>
-            {!children && ringProgress != null && (
-              // Drawn before the amount, after it in the DOM so the button
-              // reads as the amount followed by its status
-              <GoalProgressRing
-                progress={ringProgress}
-                style={{ order: -1, marginRight: 4 }}
-              />
-            )}
+            {!children && !pillVariant && ring}
 
             {carryoverValue && (
-              <CarryoverIndicatorComponent
-                style={getBalanceAmountStyle(balanceValue)}
-              />
+              <CarryoverIndicatorComponent style={amountStyle} />
             )}
             {shouldInlineGoalStatus && canShowGoal && goalValue != null && (
               <>

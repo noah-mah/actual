@@ -146,30 +146,55 @@ export function getGoalRingProgress(
   return getGoalProgress(have, goalValue, decimalPlaces);
 }
 
+export type BalanceStatus =
+  | 'overspent'
+  | 'underfunded'
+  | 'funded'
+  | 'zero'
+  | 'positive';
+
+export function getBalanceStatus(
+  value: number,
+  goalValue?: number | null,
+  budgetedValue?: number | null,
+  decimalPlaces = 2,
+): BalanceStatus {
+  const currencyValue = normalizeIntegerValue(value, decimalPlaces);
+
+  if (currencyValue < 0) {
+    return 'overspent';
+  }
+
+  if (goalValue == null) {
+    return makeAmountGrey(currencyValue) ? 'zero' : 'positive';
+  }
+
+  return getGoalDifference(budgetedValue, goalValue, decimalPlaces) < 0
+    ? 'underfunded'
+    : 'funded';
+}
+
+export const balanceStatusStyle: Record<BalanceStatus, CSSProperties> = {
+  overspent: { color: theme.budgetNumberNegative },
+  underfunded: { color: theme.templateNumberUnderFunded },
+  funded: { color: theme.templateNumberFunded },
+  zero: { color: theme.budgetNumberZero },
+  positive: { color: theme.budgetNumberPositive },
+};
+
 export function makeBalanceAmountStyle(
   value: number,
   goalValue?: number | null,
   budgetedValue?: number | null,
   decimalPlaces = 2,
 ) {
-  const currencyValue = normalizeIntegerValue(value, decimalPlaces);
-
-  if (currencyValue < 0) {
-    return { color: theme.budgetNumberNegative };
-  }
-
-  if (goalValue == null) {
-    const greyed = makeAmountGrey(currencyValue);
-    if (greyed) {
-      return greyed;
-    }
-    return { color: theme.budgetNumberPositive };
-  } else {
-    if (getGoalDifference(budgetedValue, goalValue, decimalPlaces) < 0) {
-      return { color: theme.templateNumberUnderFunded };
-    }
-    return { color: theme.templateNumberFunded };
-  }
+  const status = getBalanceStatus(
+    value,
+    goalValue,
+    budgetedValue,
+    decimalPlaces,
+  );
+  return balanceStatusStyle[status];
 }
 
 export function makeAmountFullStyle(

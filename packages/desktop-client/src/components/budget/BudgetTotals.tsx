@@ -10,13 +10,20 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { RenderMonths } from './RenderMonths';
+import {
+  budgetSidebarWidth,
+  cardBorder,
+  cardShadow,
+  secondaryLabelStyle,
+} from './styles';
+import { useBudgetRowDensity } from './useBudgetRowDensity';
 import { getScrollbarWidth } from './util';
 
 import { useBudgetComponents } from '.';
@@ -37,6 +44,7 @@ export const BudgetTotals = memo(function BudgetTotals({
     useGlobalPref('categoryExpandedState');
   const categoryExpandedState = categoryExpandedStatePref ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
+  const [rowDensity, setRowDensity] = useBudgetRowDensity();
   const triggerRef = useRef(null);
 
   const cycleExpandedState = () => {
@@ -63,14 +71,17 @@ export const BudgetTotals = memo(function BudgetTotals({
     <View
       data-testid="budget-totals"
       style={{
-        backgroundColor: theme.budgetCurrentMonth, //use budget colors, not generic table colors
+        backgroundColor: theme.tableRowHeaderBackground,
         flexDirection: 'row',
         flexShrink: 0,
-        boxShadow: styles.cardShadow,
+        boxShadow: cardShadow,
         marginLeft: 5,
         marginRight: 5 + getScrollbarWidth(),
-        borderRadius: '4px 4px 0 0',
-        borderBottom: '1px solid ' + theme.tableBorder,
+        borderRadius: `${radius.card}px ${radius.card}px 0 0`,
+        border: cardBorder,
+        borderBottomColor: theme.tableBorder,
+        overflow: 'hidden',
+        ...secondaryLabelStyle,
         '& .hover-visible': {
           opacity: 0,
           transition: 'opacity .25s',
@@ -82,11 +93,11 @@ export const BudgetTotals = memo(function BudgetTotals({
     >
       <View
         style={{
-          width: 200 + 100 * categoryExpandedState,
-          color: theme.tableHeaderText,
+          width: budgetSidebarWidth(categoryExpandedState),
+          color: theme.textSecondary,
           justifyContent: 'center',
-          paddingLeft: 5,
-          paddingRight: 5,
+          paddingLeft: spacing.sm,
+          paddingRight: spacing.sm,
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',
@@ -159,6 +170,10 @@ export const BudgetTotals = memo(function BudgetTotals({
                 expandAllCategories();
               } else if (type === 'collapseAllCategories') {
                 collapseAllCategories();
+              } else if (type === 'compactRows') {
+                setRowDensity(
+                  rowDensity === 'compact' ? 'comfortable' : 'compact',
+                );
               }
               setMenuOpen(false);
             }}
@@ -174,6 +189,12 @@ export const BudgetTotals = memo(function BudgetTotals({
               {
                 name: 'collapseAllCategories',
                 text: t('Collapse all'),
+              },
+              Menu.line,
+              {
+                name: 'compactRows',
+                text: t('Compact rows'),
+                toggle: rowDensity === 'compact',
               },
             ]}
           />

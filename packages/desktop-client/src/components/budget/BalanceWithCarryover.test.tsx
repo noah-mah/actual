@@ -164,7 +164,7 @@ describe('BalanceWithCarryover goal progress ring', () => {
     ['61', { longGoal: 1, budget: 90000 }],
     ['99', { longGoal: 1, budget: 0, leftover: 64999 }],
   ] as const)(
-    'draws the ring at %s%% beside the yellow balance when underfunded',
+    'draws the ring at %s%% in a warning pill when underfunded',
     (progress, values) => {
       setSheetValues(values);
       renderBalance();
@@ -176,9 +176,18 @@ describe('BalanceWithCarryover goal progress ring', () => {
       );
       const amount = screen.getByTestId('budget202401!leftover-groceries');
       expect(amount).toHaveTextContent(/^[\d,.]+$/);
-      expect(amount).toHaveStyle({ color: theme.templateNumberUnderFunded });
+      expect(amount).toHaveStyle({ color: theme.warningText });
     },
   );
+
+  it('puts an overspent balance in an error pill without a ring', () => {
+    setSheetValues({ budget: 65000, leftover: -2500 });
+    renderBalance();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByTestId('budget202401!leftover-groceries')).toHaveStyle({
+      color: theme.errorText,
+    });
+  });
 
   it.each([
     ['funded', { budget: 65000, leftover: 65000 }, true],

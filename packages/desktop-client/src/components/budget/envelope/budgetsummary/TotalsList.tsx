@@ -3,8 +3,9 @@ import type { CSSProperties } from 'react';
 import { Trans } from 'react-i18next';
 
 import { AlignedText } from '@actual-app/components/aligned-text';
-import { Block } from '@actual-app/components/block';
 import { styles } from '@actual-app/components/styles';
+import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 
@@ -13,6 +14,8 @@ import { CellValueText } from '#components/spreadsheet/CellValue';
 import { useFormat } from '#hooks/useFormat';
 import type { FormatType } from '#hooks/useFormat';
 import { envelopeBudget } from '#spreadsheet/bindings';
+
+import { TotalsRow } from './TotalsRow';
 
 /**
  * Creates a formatter that displays values with explicit +/- signs.
@@ -46,6 +49,8 @@ type TotalsListProps = {
   style?: CSSProperties;
 };
 
+const valueStyle = { fontWeight: 600, color: theme.text };
+
 export function TotalsList({ prevMonthName, style }: TotalsListProps) {
   const format = useFormat();
   const signedFormatter = makeSignedFormatter(format);
@@ -53,20 +58,13 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
   return (
     <View
       style={{
-        flexDirection: 'row',
         lineHeight: 1.5,
-        justifyContent: 'center',
+        gap: spacing.xxs,
         ...styles.smallText,
         ...style,
       }}
     >
-      <View
-        style={{
-          textAlign: 'right',
-          marginRight: 10,
-          minWidth: 50,
-        }}
-      >
+      <TotalsRow label={<Trans>Available funds</Trans>}>
         <Tooltip
           style={{ ...styles.tooltip, lineHeight: 1.5, padding: '6px 10px' }}
           content={
@@ -97,10 +95,12 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
             binding={envelopeBudget.incomeAvailable}
             type="financial"
           >
-            {props => <CellValueText {...props} style={{ fontWeight: 600 }} />}
+            {props => <CellValueText {...props} style={valueStyle} />}
           </EnvelopeCellValue>
         </Tooltip>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>Overspent in {{ prevMonthName }}</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.lastMonthOverspent}
           type="financial"
@@ -108,12 +108,14 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={signedFormatter}
             />
           )}
         </EnvelopeCellValue>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>Budgeted</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.totalBudgeted}
           type="financial"
@@ -121,12 +123,14 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={signedFormatter}
             />
           )}
         </EnvelopeCellValue>
+      </TotalsRow>
 
+      <TotalsRow label={<Trans>For next month</Trans>}>
         <EnvelopeCellValue
           binding={envelopeBudget.forNextMonth}
           type="financial"
@@ -134,30 +138,12 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           {props => (
             <CellValueText
               {...props}
-              style={{ fontWeight: 600 }}
+              style={valueStyle}
               formatter={invertedSignedFormatter}
             />
           )}
         </EnvelopeCellValue>
-      </View>
-
-      <View>
-        <Block>
-          <Trans>Available funds</Trans>
-        </Block>
-
-        <Block>
-          <Trans>Overspent in {{ prevMonthName }}</Trans>
-        </Block>
-
-        <Block>
-          <Trans>Budgeted</Trans>
-        </Block>
-
-        <Block>
-          <Trans>For next month</Trans>
-        </Block>
-      </View>
+      </TotalsRow>
     </View>
   );
 }

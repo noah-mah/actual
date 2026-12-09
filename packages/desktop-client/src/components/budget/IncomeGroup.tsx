@@ -4,8 +4,7 @@ import React from 'react';
 import { theme } from '@actual-app/components/theme';
 import type { CategoryGroupEntity } from '@actual-app/core/types/models';
 
-import { Row } from '#components/table';
-
+import { BudgetRow } from './BudgetRow';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
 
@@ -40,11 +39,11 @@ export function IncomeGroup({
 }: IncomeGroupProps) {
   const { IncomeGroupComponent: MonthComponent } = useBudgetComponents();
   return (
-    <Row
+    <BudgetRow
       collapsed
       style={{
         fontWeight: 600,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget color
+        backgroundColor: theme.budgetCurrentMonth,
       }}
     >
       <SidebarGroup
@@ -70,6 +69,6 @@ export function IncomeGroup({
           />
         )}
       </RenderMonths>
-    </Row>
+    </BudgetRow>
   );
 }

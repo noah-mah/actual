@@ -9,6 +9,7 @@ import { SvgCheveronDown } from '@actual-app/components/icons/v1';
 import { Menu } from '@actual-app/components/menu';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { radius } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import type {
@@ -17,6 +18,11 @@ import type {
 } from '@actual-app/core/types/models';
 import { css, cx } from '@emotion/css';
 
+import {
+  budgetSidebarWidth,
+  categoryNameIndent,
+  groupToggleSlot,
+} from '#components/budget/styles';
 import { NotesButton } from '#components/NotesButton';
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';
@@ -127,17 +133,29 @@ export function SidebarGroup({
       }}
     >
       {!dragPreview && (
-        <SvgExpandArrow
-          width={8}
-          height={8}
+        <View
           style={{
-            marginRight: 5,
-            marginLeft: 5,
+            width: groupToggleSlot.size,
+            height: groupToggleSlot.size,
+            marginLeft: groupToggleSlot.inset,
+            marginRight: groupToggleSlot.gap,
             flexShrink: 0,
-            transition: 'transform .1s',
-            transform: collapsed ? 'rotate(-90deg)' : '',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: radius.sm,
+            color: theme.textSecondary,
+            ':hover': { backgroundColor: theme.buttonBareBackgroundHover },
           }}
-        />
+        >
+          <SvgExpandArrow
+            width={14}
+            height={14}
+            style={{
+              transition: 'transform .1s',
+              transform: collapsed ? 'rotate(-90deg)' : '',
+            }}
+          />
+        </View>
       )}
       <div
         style={{
@@ -200,8 +218,8 @@ export function SidebarGroup({
       innerRef={innerRef}
       style={{
         ...style,
-        width: 200 + 100 * categoryExpandedState,
-        backgroundColor: theme.budgetHeaderCurrentMonth,
+        width: budgetSidebarWidth(categoryExpandedState),
+        backgroundColor: theme.budgetCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {
           display: 'none',
@@ -244,7 +262,7 @@ export function SidebarGroup({
         onBlur={() => onEdit(null)}
         style={{ fontWeight: 600 }}
         inputProps={{
-          style: { marginLeft: 20 },
+          style: { marginLeft: categoryNameIndent },
           placeholder: temporary ? t('New group name') : '',
         }}
       />

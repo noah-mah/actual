@@ -3,7 +3,6 @@ import type { CSSProperties, MouseEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Block } from '@actual-app/components/block';
-import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
@@ -13,6 +12,10 @@ import {
   useEnvelopeSheetName,
   useEnvelopeSheetValue,
 } from '#components/budget/envelope/EnvelopeBudgetComponents';
+import {
+  resultAmountStyle,
+  secondaryLabelStyle,
+} from '#components/budget/styles';
 import { FinancialText } from '#components/FinancialText';
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useFormat } from '#hooks/useFormat';
@@ -56,7 +59,9 @@ export function ToBudgetAmount({
 
   return (
     <View style={{ alignItems: 'center', ...style }}>
-      <Block>{isNegative ? t('Overbudgeted:') : t('To Budget:')}</Block>
+      <Block style={secondaryLabelStyle}>
+        {isNegative ? t('Overbudgeted:') : t('To Budget:')}
+      </Block>
       <View>
         <Tooltip
           content={
@@ -81,9 +86,8 @@ export function ToBudgetAmount({
               onContextMenu={onContextMenu}
               data-cellname={sheetName}
               className={css([
-                styles.veryLargeText,
+                resultAmountStyle,
                 {
-                  fontWeight: 400,
                   userSelect: 'none',
                   cursor: onClick ? 'pointer' : 'default',
                   color: isPositive

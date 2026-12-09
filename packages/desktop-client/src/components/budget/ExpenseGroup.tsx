@@ -15,11 +15,12 @@ import type {
   OnDragChangeCallback,
   OnDropCallback,
 } from '#components/sort';
-import { Row, ROW_HEIGHT } from '#components/table';
 import { useDragRef } from '#hooks/useDragRef';
 
+import { BudgetRow } from './BudgetRow';
 import { RenderMonths } from './RenderMonths';
 import { SidebarGroup } from './SidebarGroup';
+import { useBudgetRowHeight } from './useBudgetRowDensity';
 
 import { useBudgetComponents } from '.';
 import type { CategoryGroupMonthProps } from '.';
@@ -64,6 +65,7 @@ export function ExpenseGroup({
   onBudgetAction,
 }: ExpenseGroupProps) {
   const dragging = dragState && dragState.item === group;
+  const rowHeight = useBudgetRowHeight();
 
   const { dragRef } = useDraggable({
     type: 'group',
@@ -93,12 +95,12 @@ export function ExpenseGroup({
   const { ExpenseGroupComponent: MonthComponent } = useBudgetComponents();
 
   return (
-    <Row
+    <BudgetRow
       collapsed
       style={{
         fontWeight: 600,
         opacity: group.hidden ? 0.33 : undefined,
-        backgroundColor: theme.budgetHeaderCurrentMonth, //use budget colors
+        backgroundColor: theme.budgetCurrentMonth,
       }}
     >
       {dragState && !dragState.preview && dragState.type === 'group' && (
@@ -109,8 +111,8 @@ export function ExpenseGroup({
             left: 0,
             right: 0,
             height: collapsed
-              ? ROW_HEIGHT - 1
-              : (1 + group.categories.length) * (ROW_HEIGHT - 1) + 1,
+              ? rowHeight - 1
+              : (1 + group.categories.length) * (rowHeight - 1) + 1,
             zIndex: 10000,
           }}
         >
@@ -156,6 +158,6 @@ export function ExpenseGroup({
           )}
         </RenderMonths>
       </View>
-    </Row>
+    </BudgetRow>
   );
 }

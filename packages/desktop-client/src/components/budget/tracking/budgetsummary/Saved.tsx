@@ -10,6 +10,10 @@ import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
+import {
+  resultAmountStyle,
+  secondaryLabelStyle,
+} from '#components/budget/styles';
 import { useTrackingSheetValue } from '#components/budget/tracking/TrackingBudgetComponents';
 import { makeAmountFullStyle } from '#components/budget/util';
 import { FinancialText } from '#components/FinancialText';
@@ -32,15 +36,19 @@ export function Saved({ projected, style }: SavedProps) {
   const diff = totalSaved - budgetedSaved;
 
   return (
-    <View style={{ alignItems: 'center', fontSize: 14, ...style }}>
+    <View
+      style={{
+        alignItems: 'center',
+        ...secondaryLabelStyle,
+        ...style,
+      }}
+    >
       {projected ? (
-        <Text style={{ color: theme.pageTextLight }}>
+        <Text>
           <Trans>Projected savings:</Trans>
         </Text>
       ) : (
-        <View style={{ color: theme.pageTextLight }}>
-          {isNegative ? t('Overspent:') : t('Saved:')}
-        </View>
+        <View>{isNegative ? t('Overspent:') : t('Saved:')}</View>
       )}
 
       <Tooltip
@@ -72,7 +80,7 @@ export function Saved({ projected, style }: SavedProps) {
       >
         <View
           className={css({
-            fontSize: 25,
+            ...resultAmountStyle,
             color: projected
               ? theme.templateNumberUnderFunded
               : isNegative

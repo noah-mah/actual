@@ -81,10 +81,11 @@ const DynamicBudgetTable = ({
       start: monthBounds.start,
       end: latestStartMonth,
     });
-    if (validMonth !== startMonth) {
+    if (!props.loading && validMonth !== startMonth) {
       onMonthSelect(validMonth, numMonths);
     }
   }, [
+    props.loading,
     monthBounds.start,
     latestStartMonth,
     numMonths,

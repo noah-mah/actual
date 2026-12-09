@@ -52,8 +52,7 @@ export function Budget() {
   const [maxMonthsPref] = useGlobalPref('maxMonths');
   const maxMonths = maxMonthsPref || 1;
   const [initialized, setInitialized] = useState(false);
-  const { data: { grouped: categoryGroups } = { grouped: [] } } =
-    useCategories();
+  const { data: categories } = useCategories();
 
   // Re-runs whenever the bounds change so newly available months get warmed.
   const init = useEffectEvent(
@@ -171,9 +170,11 @@ export function Budget() {
     applyBudgetAction.mutate({ month, type, args, undoMessage });
   };
 
-  if (!initialized || !bounds || !categoryGroups) {
-    return null;
-  }
+  const loading = !initialized || !bounds || !categories;
+  const monthBounds = bounds ?? {
+    start: startMonth,
+    end: monthUtils.addMonths(startMonth, maxMonths - 1),
+  };
 
   let table;
   if (budgetType === 'tracking') {
@@ -187,7 +188,8 @@ export function Budget() {
           type={budgetType}
           prewarmStartMonth={startMonth}
           startMonth={startMonth}
-          monthBounds={bounds}
+          monthBounds={monthBounds}
+          loading={loading}
           maxMonths={maxMonths}
           onMonthSelect={onMonthSelect}
           onDeleteCategory={onDeleteCategory}
@@ -216,7 +218,8 @@ export function Budget() {
           type={budgetType}
           prewarmStartMonth={startMonth}
           startMonth={startMonth}
-          monthBounds={bounds}
+          monthBounds={monthBounds}
+          loading={loading}
           maxMonths={maxMonths}
           onMonthSelect={onMonthSelect}
           onDeleteCategory={onDeleteCategory}
