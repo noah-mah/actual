@@ -4,7 +4,6 @@ import { Trans } from 'react-i18next';
 import { Button } from '@actual-app/components/button';
 import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { styles } from '@actual-app/components/styles';
-import { theme } from '@actual-app/components/theme';
 import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
@@ -40,16 +39,11 @@ export function MobileSheetActions({
         <Trans>Cancel</Trans>
       </Button>
       <Button
-        variant="primary"
+        variant={isDestructive ? 'delete' : 'primary'}
         onPress={onConfirm}
         style={{
           ...touchButtonStyle,
           ...(isNarrowWidth && { flex: 1.4 }),
-          ...(isDestructive && {
-            // oxlint-disable-next-line actual/theme-token-roles
-            backgroundColor: theme.errorText,
-            borderColor: theme.errorText,
-          }),
         }}
       >
         {confirmLabel}

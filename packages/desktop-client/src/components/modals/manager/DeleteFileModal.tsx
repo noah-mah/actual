@@ -169,13 +169,10 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
 
                   {serverStatus === 'online' ? (
                     <ButtonWithLoading
-                      variant="primary"
+                      variant="delete"
                       isLoading={loadingState === 'cloud'}
                       style={{
-                        // oxlint-disable-next-line actual/theme-token-roles
-                        backgroundColor: theme.errorText,
                         alignSelf: 'center',
-                        border: 0,
                         padding: '10px 30px',
                         fontSize: 14,
                       }}
@@ -246,7 +243,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
                 )}
 
                 <ButtonWithLoading
-                  variant={isCloudFile ? 'normal' : 'primary'}
+                  variant={isCloudFile ? 'normal' : 'delete'}
                   isLoading={loadingState === 'local'}
                   style={{
                     alignSelf: 'center',
@@ -258,11 +255,7 @@ export function DeleteFileModal({ file }: DeleteFileModalProps) {
                           color: theme.errorText,
                           borderColor: theme.errorText,
                         }
-                      : {
-                          border: 0,
-                          // oxlint-disable-next-line actual/theme-token-roles
-                          backgroundColor: theme.errorText,
-                        }),
+                      : null),
                   }}
                   onPress={() =>
                     onDelete('local', { id: file.id }, () => state.close())
