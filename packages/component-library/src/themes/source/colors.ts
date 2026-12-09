@@ -367,11 +367,7 @@ export const colors = {
   buttonMenuSelectedText: { all: 'green800' },
   buttonMenuSelectedTextHover: { all: 'orange800' },
   buttonMenuSelectedBackground: { all: 'orange200' },
-  buttonMenuSelectedBackgroundHover: {
-    light: 'orange300',
-    dark: 'orange300',
-    midnight: 'gray300',
-  },
+  buttonMenuSelectedBackgroundHover: { all: 'orange300' },
   buttonMenuSelectedBorder: { all: { ref: 'buttonMenuSelectedBackground' } },
 
   buttonPrimaryText: { all: { ref: 'accentContrast' } },
@@ -461,6 +457,149 @@ export const colors = {
     light: { raw: 'rgba(100, 100, 100, 0.25)' },
     dark: { raw: 'rgba(200, 200, 200, 0.5)' },
     midnight: { raw: 'rgba(200, 200, 200, 0.5)' },
+  },
+
+  // Redesigned buttons (Paper, "Redesigned Actions"). Gradients run top to
+  // bottom from the first stop to the last.
+  // The 1 px contact shadow under Normal, Primary and Delete buttons, and
+  // under raised controls such as Select and Card.
+  buttonNormalContactShadow: {
+    light: { raw: '#0000000D' },
+    dark: { raw: '#0000002E' },
+    midnight: { raw: '#0000002E' },
+  },
+  buttonNormalRestBackground: {
+    light: { ref: 'buttonNormalBackground' },
+    dark: 'navy900',
+    midnight: { ref: 'buttonNormalBackground' },
+  },
+  buttonNormalBorderHover: {
+    light: 'navy150',
+    dark: { ref: 'borderStrong' },
+    midnight: { ref: 'borderStrong' },
+  },
+  buttonNormalBackgroundPressed: {
+    light: 'navy100',
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+  buttonNormalBorderPressed: {
+    light: 'navy300',
+    dark: 'navy500',
+    midnight: 'gray500',
+  },
+  buttonNormalDisabledFill: {
+    light: { ref: 'backgroundHover' },
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+
+  buttonPrimaryGradientEnd: { all: 'purple500' },
+  buttonPrimaryGradientHoverStart: { all: 'purple300' },
+  buttonPrimaryGradientHoverMiddle: { all: 'purple400' },
+  // The top of the Primary gradient at rest and the bottom on hover.
+  buttonPrimaryGradientHoverEnd: { all: { raw: '#8D30E6' } },
+  buttonPrimaryGradientPressedStart: { all: 'purple600' },
+  buttonPrimaryGradientPressedEnd: { all: 'purple800' },
+  buttonPrimaryDisabledFillStart: {
+    light: 'gray100',
+    dark: 'navy700',
+    midnight: 'gray600',
+  },
+  buttonPrimaryDisabledFillEnd: {
+    light: 'gray150',
+    dark: 'navy800',
+    midnight: 'gray700',
+  },
+  buttonPrimaryDisabledRestText: {
+    light: 'navy600',
+    dark: 'navy200',
+    midnight: 'gray200',
+  },
+
+  buttonGhostText: {
+    light: { ref: 'accentSubtleText' },
+    dark: 'purple150',
+    midnight: 'purple150',
+  },
+  buttonGhostTextHover: {
+    light: 'purple700',
+    dark: 'purple100',
+    midnight: 'purple100',
+  },
+  buttonGhostTextPressed: {
+    light: 'purple900',
+    dark: 'purple100',
+    midnight: 'purple100',
+  },
+  buttonGhostBackground: {
+    light: { ref: 'accentSubtle' },
+    dark: 'purple900',
+    midnight: 'purple900',
+  },
+  buttonGhostBackgroundHover: {
+    light: 'purple150',
+    dark: 'purple700',
+    midnight: 'purple700',
+  },
+  buttonGhostBackgroundPressed: {
+    light: 'purple200',
+    dark: 'purple600',
+    midnight: 'purple600',
+  },
+  buttonGhostDisabledText: {
+    light: 'purple400',
+    dark: { ref: 'buttonNormalDisabledText' },
+    midnight: { ref: 'buttonNormalDisabledText' },
+  },
+  buttonGhostDisabledBackground: {
+    light: 'purple50',
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+
+  buttonDangerText: { all: 'white' },
+  buttonDangerGradientEnd: { all: 'red600' },
+  buttonDangerGradientHoverStart: { all: 'red400' },
+  buttonDangerGradientHoverMiddle: { all: 'red500' },
+  // The top of the Delete gradient at rest and the bottom on hover.
+  buttonDangerGradientHoverEnd: { all: { raw: '#D91F2E' } },
+  buttonDangerGradientPressedStart: { all: 'red600' },
+  buttonDangerGradientPressedEnd: { all: 'red800' },
+  buttonDangerDisabledText: {
+    light: 'red700',
+    dark: 'red300',
+    midnight: 'red300',
+  },
+  buttonDangerDisabledFillStart: {
+    light: 'red100',
+    dark: 'red900',
+    midnight: 'red900',
+  },
+  // Paper defines #370613 and uses it in Dark and Midnight. Its Light
+  // example ends on red150 instead.
+  buttonDangerDisabledGradientEnd: {
+    light: 'red150',
+    dark: { raw: '#370613' },
+    midnight: { raw: '#370613' },
+  },
+
+  buttonMenuSelectedPressedFill: { all: 'orange400' },
+
+  buttonModeHoverGradientStart: {
+    light: 'purple125',
+    dark: { ref: 'accentSubtle' },
+    midnight: { ref: 'accentSubtle' },
+  },
+  buttonModeHoverGradientEnd: {
+    light: 'purple125',
+    dark: 'purple900',
+    midnight: 'purple900',
+  },
+  buttonModePressedFill: {
+    light: 'purple150',
+    dark: 'purple900',
+    midnight: 'purple900',
   },
 
   noticeBackground: { all: { statusOf: 'success', part: 'fill' } },
