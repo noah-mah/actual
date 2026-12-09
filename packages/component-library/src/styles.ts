@@ -1,7 +1,7 @@
 import { keyframes } from '@emotion/css';
 
 import { theme } from './theme';
-import { tokens } from './tokens';
+import { radius, tokens } from './tokens';
 
 // oxlint-disable-next-line typescript/no-explicit-any
 export type CSSProperties = Record<string, any>;
@@ -13,10 +13,49 @@ const shadowLarge = {
   boxShadow: '0 15px 30px 0 rgba(0,0,0,0.11), 0 5px 15px 0 rgba(0,0,0,0.08)',
 };
 
+// Shared shadow for floating surfaces (Popover, Tooltip). Paper draws it
+// with --color-button-normal-contact-shadow, which card 03 (Button) adds to
+// the theme.
+const overlayShadowColor = theme.buttonNormalContactShadow;
+
+const shadowOverlay = {
+  boxShadow: `0 1px 1px ${overlayShadowColor}, 0 4px 8px ${overlayShadowColor}`,
+};
+
 const shadowSheet = {
   // oxlint-disable-next-line actual/no-color-literals
   boxShadow: '0 -4px 24px rgba(0,0,0,0.2)',
 };
+
+// Paper draws every gradient top to bottom, mixed in Oklab. Browsers without
+// `in oklab` drop the image and keep the solid background color underneath.
+export function gradient(...stops: Array<string | [string, string]>) {
+  const list = stops
+    .map((stop, index) => {
+      if (Array.isArray(stop)) {
+        return `${stop[0]} ${stop[1]}`;
+      }
+      return `${stop} ${index === 0 ? '0%' : '100%'}`;
+    })
+    .join(', ');
+  return `linear-gradient(in oklab 180deg, ${list})`;
+}
+
+// A gradient fill with its first stop as the solid fallback color.
+export function gradientFill(...stops: Array<string | [string, string]>) {
+  const first = stops[0];
+  return {
+    backgroundColor: Array.isArray(first) ? first[0] : first,
+    backgroundImage: gradient(...stops),
+  };
+}
+
+// The redesigned keyboard focus ring: 2 px with a 2 px gap.
+export function focusRing(color: string) {
+  return { outline: `2px solid ${color}`, outlineOffset: 2 };
+}
+
+export const reducedMotion = '@media (prefers-reduced-motion: reduce)';
 
 export const styles: CSSProperties = {
   incomeHeaderHeight: 70,
@@ -97,6 +136,7 @@ export const styles: CSSProperties = {
     boxShadow: '0 2px 4px 0 rgba(0,0,0,0.1)',
   },
   shadowLarge,
+  shadowOverlay,
   shadowSheet,
   tnum: {
     // tnum: Tabular numbers
@@ -153,11 +193,13 @@ export const styles: CSSProperties = {
     whiteSpace: 'nowrap',
     border: 0,
   },
+  // Compact tooltip surface. Tooltip uses it, and callers that build their
+  // own tooltip-like surfaces spread it, so they get the redesigned look.
   tooltip: {
-    padding: 5,
-    ...shadowLarge,
-    borderWidth: 2,
-    borderRadius: 4,
+    padding: `6px 10px`,
+    ...shadowOverlay,
+    borderWidth: 1,
+    borderRadius: radius.buttonSm,
     borderStyle: 'solid',
     borderColor: theme.tooltipBorder,
     backgroundColor: theme.tooltipBackground,

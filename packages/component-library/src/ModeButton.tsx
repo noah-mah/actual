@@ -3,8 +3,10 @@ import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 
 import { Button } from '#Button';
+import { gradientFill } from '#styles';
 import type { CSSProperties } from '#styles';
 import { theme } from '#theme';
+import { radius } from '#tokens';
 
 type ModeButtonProps = {
   selected: boolean;
@@ -23,16 +25,25 @@ export function ModeButton({
     <Button
       variant="bare"
       className={css({
-        padding: '5px 10px',
-        backgroundColor: theme.menuBackground,
+        minHeight: 32,
+        padding: '0 10px',
+        border: '1px solid transparent',
+        borderRadius: radius.buttonSm,
         fontSize: 'inherit',
         ...style,
         ...(selected && {
-          backgroundColor: theme.buttonPrimaryBackground,
-          color: theme.buttonPrimaryText,
-          ':hover': {
-            backgroundColor: theme.buttonPrimaryBackgroundHover,
-            color: theme.buttonPrimaryTextHover,
+          backgroundColor: theme.accentSubtle,
+          borderColor: theme.border,
+          color: theme.accentSubtleText,
+          '&[data-hovered]': {
+            ...gradientFill(
+              theme.buttonModeHoverGradientStart,
+              theme.buttonModeHoverGradientEnd,
+            ),
+          },
+          '&[data-pressed]': {
+            backgroundColor: theme.buttonModePressedFill,
+            backgroundImage: 'none',
           },
         }),
       })}

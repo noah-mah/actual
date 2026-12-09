@@ -367,11 +367,7 @@ export const colors = {
   buttonMenuSelectedText: { all: 'green800' },
   buttonMenuSelectedTextHover: { all: 'orange800' },
   buttonMenuSelectedBackground: { all: 'orange200' },
-  buttonMenuSelectedBackgroundHover: {
-    light: 'orange300',
-    dark: 'orange300',
-    midnight: 'gray300',
-  },
+  buttonMenuSelectedBackgroundHover: { all: 'orange300' },
   buttonMenuSelectedBorder: { all: { ref: 'buttonMenuSelectedBackground' } },
 
   buttonPrimaryText: { all: { ref: 'accentContrast' } },
@@ -463,6 +459,152 @@ export const colors = {
     midnight: { raw: 'rgba(200, 200, 200, 0.5)' },
   },
 
+  // Redesigned buttons (Paper, "Redesigned Actions"). Gradients run top to
+  // bottom from the first stop to the last.
+  // The 1 px contact shadow under Normal, Primary and Delete buttons, and
+  // under raised controls such as Select and Card.
+  buttonNormalContactShadow: {
+    light: { raw: '#0000000D' },
+    dark: { raw: '#0000002E' },
+    midnight: { raw: '#0000002E' },
+  },
+  buttonNormalRestBackground: {
+    light: { ref: 'buttonNormalBackground' },
+    dark: 'navy900',
+    midnight: { ref: 'buttonNormalBackground' },
+  },
+  buttonNormalBorderHover: {
+    light: 'navy150',
+    dark: { ref: 'borderStrong' },
+    midnight: { ref: 'borderStrong' },
+  },
+  buttonNormalBackgroundPressed: {
+    light: 'navy100',
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+  buttonNormalBorderPressed: {
+    light: 'navy300',
+    dark: 'navy500',
+    midnight: 'gray500',
+  },
+  buttonNormalDisabledFill: {
+    light: { ref: 'backgroundHover' },
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+
+  buttonPrimaryGradientEnd: { all: 'purple500', followsAccent: true },
+  buttonPrimaryGradientHoverStart: { all: 'purple300', followsAccent: true },
+  buttonPrimaryGradientHoverMiddle: { all: 'purple400', followsAccent: true },
+  // The top of the Primary gradient at rest and the bottom on hover.
+  buttonPrimaryGradientHoverEnd: {
+    all: { raw: '#8D30E6' },
+    followsAccent: true,
+  },
+  buttonPrimaryGradientPressedStart: { all: 'purple600', followsAccent: true },
+  buttonPrimaryGradientPressedEnd: { all: 'purple800', followsAccent: true },
+  buttonPrimaryDisabledFillStart: {
+    light: 'gray100',
+    dark: 'navy700',
+    midnight: 'gray600',
+  },
+  buttonPrimaryDisabledFillEnd: {
+    light: 'gray150',
+    dark: 'navy800',
+    midnight: 'gray700',
+  },
+  buttonPrimaryDisabledRestText: {
+    light: 'navy600',
+    dark: 'navy200',
+    midnight: 'gray200',
+  },
+
+  buttonGhostText: {
+    light: { ref: 'accentSubtleText' },
+    dark: 'purple150',
+    midnight: 'purple150',
+  },
+  buttonGhostTextHover: {
+    light: 'purple700',
+    dark: 'purple100',
+    midnight: 'purple100',
+  },
+  buttonGhostTextPressed: {
+    light: 'purple900',
+    dark: 'purple100',
+    midnight: 'purple100',
+  },
+  buttonGhostBackground: {
+    light: { ref: 'accentSubtle' },
+    dark: 'purple900',
+    midnight: 'purple900',
+  },
+  buttonGhostBackgroundHover: {
+    light: 'purple150',
+    dark: 'purple700',
+    midnight: 'purple700',
+  },
+  buttonGhostBackgroundPressed: {
+    light: 'purple200',
+    dark: 'purple600',
+    midnight: 'purple600',
+  },
+  buttonGhostDisabledText: {
+    light: 'purple400',
+    dark: { ref: 'buttonNormalDisabledText' },
+    midnight: { ref: 'buttonNormalDisabledText' },
+  },
+  buttonGhostDisabledBackground: {
+    light: 'purple50',
+    dark: { ref: 'backgroundRaised' },
+    midnight: 'gray600',
+  },
+
+  buttonDangerText: { all: 'white' },
+  buttonDangerGradientEnd: { all: 'red600' },
+  buttonDangerGradientHoverStart: { all: 'red400' },
+  buttonDangerGradientHoverMiddle: { all: 'red500' },
+  // The top of the Delete gradient at rest and the bottom on hover.
+  buttonDangerGradientHoverEnd: { all: { raw: '#D91F2E' } },
+  buttonDangerGradientPressedStart: { all: 'red600' },
+  buttonDangerGradientPressedEnd: { all: 'red800' },
+  buttonDangerDisabledText: {
+    light: 'red700',
+    dark: 'red300',
+    midnight: 'red300',
+  },
+  buttonDangerDisabledFillStart: {
+    light: 'red100',
+    dark: 'red900',
+    midnight: 'red900',
+  },
+  // Paper defines #370613 and uses it in Dark and Midnight. Its Light
+  // example ends on red150 instead.
+  buttonDangerDisabledGradientEnd: {
+    light: 'red150',
+    dark: { raw: '#370613' },
+    midnight: { raw: '#370613' },
+  },
+
+  buttonMenuSelectedPressedFill: { all: 'orange400' },
+
+  buttonModeHoverGradientStart: {
+    light: 'purple125',
+    dark: { ref: 'accentSubtle' },
+    midnight: { ref: 'accentSubtle' },
+  },
+  buttonModeHoverGradientEnd: {
+    light: 'purple125',
+    dark: 'purple900',
+    midnight: 'purple900',
+  },
+  buttonModePressedFill: {
+    light: 'purple150',
+    dark: 'purple900',
+    midnight: 'purple900',
+  },
+
   noticeBackground: { all: { statusOf: 'success', part: 'fill' } },
   noticeBackgroundLight: { all: { statusOf: 'success', part: 'fillSubtle' } },
   noticeText: { all: { statusOf: 'success', part: 'text' } },
@@ -510,20 +652,115 @@ export const colors = {
   },
   formInputShadowSelected: { all: { ref: 'accentBorder' } },
   formInputTextHighlight: { all: { ref: 'accentText' } },
+  inputBackground: {
+    light: 'gray100',
+    dark: 'navy900',
+    midnight: 'gray900',
+    description: 'The neutral fill of a text field.',
+  },
+  inputBackgroundDisabled: {
+    light: 'gray50',
+    dark: 'navy900',
+    midnight: 'gray900',
+    description: 'The fill of a disabled text field.',
+  },
+  inputBackgroundInvalid: {
+    light: { ref: 'errorBackground' },
+    dark: 'red900',
+    midnight: 'red900',
+    description: 'The fill of a text field whose value is invalid.',
+  },
+  inputBorder: {
+    light: 'gray150',
+    dark: 'navy700',
+    midnight: 'gray700',
+    description: 'The inset outline of a text field at rest.',
+  },
+  inputBorderHover: {
+    light: 'navy200',
+    dark: 'navy600',
+    midnight: 'gray500',
+    description: 'The inset outline of a hovered text field.',
+  },
+  inputBorderFocused: {
+    light: 'navy500',
+    dark: 'navy400',
+    midnight: 'gray400',
+    description: 'The inset outline of a focused text field.',
+  },
+  inputTextPlaceholder: {
+    light: 'navy600',
+    dark: 'navy300',
+    midnight: 'gray300',
+    description: 'Placeholder text in a text field.',
+  },
+  inputTextDisabled: {
+    light: 'navy400',
+    dark: 'navy500',
+    midnight: 'gray500',
+    description: 'The value of a disabled text field.',
+  },
   checkboxText: { all: { ref: 'accentContrast' } },
   checkboxBackgroundSelected: { all: { ref: 'accent' } },
   checkboxBorderSelected: { all: { ref: 'accent' } },
   checkboxShadowSelected: { all: { ref: 'accentBorder' } },
   checkboxToggleBackground: {
-    light: 'gray400',
-    dark: 'gray700',
-    midnight: 'gray400',
+    light: 'gray100',
+    dark: 'navy900',
+    midnight: 'gray900',
+    description: 'Track of a toggle that is off.',
   },
-  checkboxToggleBackgroundSelected: { all: { ref: 'accent' } },
-  checkboxToggleDisabled: {
+  checkboxToggleBorder: {
     light: 'gray200',
-    dark: 'gray400',
-    midnight: 'gray700',
+    dark: 'navy500',
+    midnight: 'gray500',
+    description: "Inner outline of an off toggle's track and thumb dot.",
+  },
+  checkboxToggleIndicator: {
+    light: 'gray100',
+    dark: 'navy800',
+    midnight: 'gray600',
+    description: 'Dot in the thumb of a toggle that is off.',
+  },
+  checkboxToggleBackgroundSelected: {
+    all: 'purple500',
+    description:
+      'Track of a toggle that is on, and the bottom of its gradient.',
+    followsAccent: true,
+  },
+  checkboxToggleBackgroundSelectedTop: {
+    all: 'purple400',
+    description:
+      "Top of an on toggle's track gradient, and the bottom of its thumb dot.",
+    followsAccent: true,
+  },
+  checkboxToggleBorderSelected: {
+    all: 'purple400',
+    description: "Inner outline of an on toggle's track.",
+    followsAccent: true,
+  },
+  checkboxToggleHighlightSelected: {
+    all: 'purple200',
+    description: "Inner top highlight of an on toggle's track.",
+    followsAccent: true,
+  },
+  checkboxToggleIndicatorSelected: {
+    all: 'purple600',
+    description: 'Dot in the thumb of a toggle that is on, and its outline.',
+    followsAccent: true,
+  },
+  checkboxToggleThumb: {
+    all: 'white',
+    description: 'Toggle thumb, and the top of its gradient.',
+  },
+  checkboxToggleThumbShade: {
+    all: 'gray50',
+    description: "Bottom of the toggle thumb's gradient.",
+  },
+  checkboxToggleThumbShadow: {
+    all: { ref: 'buttonNormalContactShadow' },
+    description:
+      'Contact shadow under the toggle thumb. Shares the button contact shadow.',
   },
 
   pillBackground: { light: 'navy150', dark: 'navy800', midnight: 'gray500' },

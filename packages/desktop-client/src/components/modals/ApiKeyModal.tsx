@@ -163,13 +163,7 @@ export function ApiKeyModal({ fileId, apiKey, onChange }: ApiKeyModalProps) {
                       <Trans>Cancel</Trans>
                     </Button>
                     <Button
-                      variant="primary"
-                      style={
-                        apiKey
-                          ? // oxlint-disable-next-line actual/theme-token-roles
-                            { border: 0, backgroundColor: theme.errorText }
-                          : undefined
-                      }
+                      variant={apiKey ? 'delete' : 'primary'}
                       type="submit"
                       isDisabled={busy || (!apiKey && !name.trim())}
                     >

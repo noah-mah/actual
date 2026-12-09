@@ -6,29 +6,48 @@ This page lists every CSS variable a [custom theme](./custom-themes.md) can set,
 
 Start with these. Many of the variables further down follow them, so a theme can set a few of these and leave the rest alone.
 
-| Variable                     | Used For                                                                                 | Light     | Dark      | Midnight  |
-| ---------------------------- | ---------------------------------------------------------------------------------------- | --------- | --------- | --------- |
-| `--color-accent`             | The one color a theme sets to restyle primary buttons, links, focus rings and selection. | `#8719e0` | `#9446ed` | `#9446ed` |
-| `--color-accentContrast`     | Text and icons on an accent fill.                                                        | `#ffffff` | `#ffffff` | `#ffffff` |
-| `--color-accentHover`        | Hovered and pressed accent fill.                                                         | `#7300c3` | `#822fd8` | `#822fd8` |
-| `--color-accentText`         | The accent as text or an icon on the page and on tables.                                 | `#8719e0` | `#cbaeff` | `#bb91ff` |
-| `--color-accentBorder`       | Selected outlines and focus rings.                                                       | `#8719e0` | `#a45aff` | `#a660ff` |
-| `--color-accentSubtle`       | Tinted surface for selected rows and pills.                                              | `#efe7fe` | `#44427c` | `#342553` |
-| `--color-accentSubtleText`   | Accent text on the tinted surface.                                                       | `#8719e0` | `#cbaeff` | `#bb91ff` |
-| `--color-backgroundPage`     | The page behind cards and tables.                                                        | `#e8ecf0` | `#080811` | `#373b4a` |
-| `--color-background`         | Tables, cards, inputs and other content surfaces.                                        | `#ffffff` | `#243b53` | `#141520` |
-| `--color-backgroundRaised`   | Menus, tooltips, modals and buttons.                                                     | `#ffffff` | `#243b53` | `#242733` |
-| `--color-backgroundHover`    | A hovered row on a content surface.                                                      | `#f7fafc` | `#334e68` | `#4d5768` |
-| `--color-backgroundSelected` | A selected row on a content surface.                                                     | `#efe7fe` | `#44427c` | `#342553` |
-| `--color-border`             | Lines between rows and around menus and tooltips.                                        | `#e8ecf0` | `#486581` | `#373b4a` |
-| `--color-borderStrong`       | Stronger lines, such as button and input outlines and dividers.                          | `#9fb3c8` | `#829ab1` | `#747c8b` |
-| `--color-text`               | Primary text.                                                                            | `#272630` | `#d9e2ec` | `#e8ecf0` |
-| `--color-textSecondary`      | Supporting text such as descriptions and labels.                                         | `#627d98` | `#9fb3c8` | `#bdc5cf` |
-| `--color-textTertiary`       | The least prominent text, such as hints.                                                 | `#9fb3c8` | `#829ab1` | `#98a1ae` |
-| `--color-success`            | Success and notice messages. Their fills and text are worked out from it.                | `#27ab83` | `#3ebd93` | `#3ebd93` |
-| `--color-warning`            | Warning messages. Their fills and text are worked out from it.                           | `#e6bb20` | `#f5e35d` | `#f5e35d` |
-| `--color-error`              | Error messages. Their fills and text are worked out from it.                             | `#e12d39` | `#e12d39` | `#e12d39` |
-| `--color-info`               | Informational messages. Their fill and text are worked out from it.                      | `#2b8fed` | `#40a5f7` | `#40a5f7` |
+| Variable                                      | Used For                                                                                 | Light       | Dark        | Midnight    |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------- | ----------- | ----------- |
+| `--color-accent`                              | The one color a theme sets to restyle primary buttons, links, focus rings and selection. | `#8719e0`   | `#9446ed`   | `#9446ed`   |
+| `--color-accentContrast`                      | Text and icons on an accent fill.                                                        | `#ffffff`   | `#ffffff`   | `#ffffff`   |
+| `--color-accentHover`                         | Hovered and pressed accent fill.                                                         | `#7300c3`   | `#822fd8`   | `#822fd8`   |
+| `--color-accentText`                          | The accent as text or an icon on the page and on tables.                                 | `#8719e0`   | `#cbaeff`   | `#bb91ff`   |
+| `--color-accentBorder`                        | Selected outlines and focus rings.                                                       | `#8719e0`   | `#a45aff`   | `#a660ff`   |
+| `--color-accentSubtle`                        | Tinted surface for selected rows and pills.                                              | `#efe7fe`   | `#44427c`   | `#342553`   |
+| `--color-accentSubtleText`                    | Accent text on the tinted surface.                                                       | `#8719e0`   | `#cbaeff`   | `#bb91ff`   |
+| `--color-backgroundPage`                      | The page behind cards and tables.                                                        | `#e8ecf0`   | `#080811`   | `#373b4a`   |
+| `--color-background`                          | Tables, cards, inputs and other content surfaces.                                        | `#ffffff`   | `#243b53`   | `#141520`   |
+| `--color-backgroundRaised`                    | Menus, tooltips, modals and buttons.                                                     | `#ffffff`   | `#243b53`   | `#242733`   |
+| `--color-backgroundHover`                     | A hovered row on a content surface.                                                      | `#f7fafc`   | `#334e68`   | `#4d5768`   |
+| `--color-backgroundSelected`                  | A selected row on a content surface.                                                     | `#efe7fe`   | `#44427c`   | `#342553`   |
+| `--color-border`                              | Lines between rows and around menus and tooltips.                                        | `#e8ecf0`   | `#486581`   | `#373b4a`   |
+| `--color-borderStrong`                        | Stronger lines, such as button and input outlines and dividers.                          | `#9fb3c8`   | `#829ab1`   | `#747c8b`   |
+| `--color-text`                                | Primary text.                                                                            | `#272630`   | `#d9e2ec`   | `#e8ecf0`   |
+| `--color-textSecondary`                       | Supporting text such as descriptions and labels.                                         | `#627d98`   | `#9fb3c8`   | `#bdc5cf`   |
+| `--color-textTertiary`                        | The least prominent text, such as hints.                                                 | `#9fb3c8`   | `#829ab1`   | `#98a1ae`   |
+| `--color-success`                             | Success and notice messages. Their fills and text are worked out from it.                | `#27ab83`   | `#3ebd93`   | `#3ebd93`   |
+| `--color-warning`                             | Warning messages. Their fills and text are worked out from it.                           | `#e6bb20`   | `#f5e35d`   | `#f5e35d`   |
+| `--color-error`                               | Error messages. Their fills and text are worked out from it.                             | `#e12d39`   | `#e12d39`   | `#e12d39`   |
+| `--color-info`                                | Informational messages. Their fill and text are worked out from it.                      | `#2b8fed`   | `#40a5f7`   | `#40a5f7`   |
+| `--color-inputBackground`                     | The neutral fill of a text field.                                                        | `#e8ecf0`   | `#102a43`   | `#080811`   |
+| `--color-inputBackgroundDisabled`             | The fill of a disabled text field.                                                       | `#f6f8fa`   | `#102a43`   | `#080811`   |
+| `--color-inputBackgroundInvalid`              | The fill of a text field whose value is invalid.                                         | `#ffe4e1`   | `#610316`   | `#610316`   |
+| `--color-inputBorder`                         | The inset outline of a text field at rest.                                               | `#d4dae0`   | `#334e68`   | `#242733`   |
+| `--color-inputBorderHover`                    | The inset outline of a hovered text field.                                               | `#bcccdc`   | `#486581`   | `#4d5768`   |
+| `--color-inputBorderFocused`                  | The inset outline of a focused text field.                                               | `#627d98`   | `#829ab1`   | `#747c8b`   |
+| `--color-inputTextPlaceholder`                | Placeholder text in a text field.                                                        | `#486581`   | `#9fb3c8`   | `#98a1ae`   |
+| `--color-inputTextDisabled`                   | The value of a disabled text field.                                                      | `#829ab1`   | `#627d98`   | `#4d5768`   |
+| `--color-checkboxToggleBackground`            | Track of a toggle that is off.                                                           | `#e8ecf0`   | `#102a43`   | `#080811`   |
+| `--color-checkboxToggleBorder`                | Inner outline of an off toggle's track and thumb dot.                                    | `#bdc5cf`   | `#627d98`   | `#4d5768`   |
+| `--color-checkboxToggleIndicator`             | Dot in the thumb of a toggle that is off.                                                | `#e8ecf0`   | `#243b53`   | `#373b4a`   |
+| `--color-checkboxToggleBackgroundSelected`    | Track of a toggle that is on, and the bottom of its gradient.                            | `#8719e0`   | `#8719e0`   | `#8719e0`   |
+| `--color-checkboxToggleBackgroundSelectedTop` | Top of an on toggle's track gradient, and the bottom of its thumb dot.                   | `#9446ed`   | `#9446ed`   | `#9446ed`   |
+| `--color-checkboxToggleBorderSelected`        | Inner outline of an on toggle's track.                                                   | `#9446ed`   | `#9446ed`   | `#9446ed`   |
+| `--color-checkboxToggleHighlightSelected`     | Inner top highlight of an on toggle's track.                                             | `#b990ff`   | `#b990ff`   | `#b990ff`   |
+| `--color-checkboxToggleIndicatorSelected`     | Dot in the thumb of a toggle that is on, and its outline.                                | `#7a0ecc`   | `#7a0ecc`   | `#7a0ecc`   |
+| `--color-checkboxToggleThumb`                 | Toggle thumb, and the top of its gradient.                                               | `#ffffff`   | `#ffffff`   | `#ffffff`   |
+| `--color-checkboxToggleThumbShade`            | Bottom of the toggle thumb's gradient.                                                   | `#f6f8fa`   | `#f6f8fa`   | `#f6f8fa`   |
+| `--color-checkboxToggleThumbShadow`           | Contact shadow under the toggle thumb. Shares the button contact shadow.                 | `#0000000d` | `#0000002e` | `#0000002e` |
 
 ## All Other Variables
 
@@ -152,7 +171,7 @@ The **Follows** column names the variable a color is taken from, or worked out f
 | `--color-buttonMenuSelectedText`            | `#0c6b58`   | `#0c6b58`   | `#0c6b58`   |                                                                                           |
 | `--color-buttonMenuSelectedTextHover`       | `#87540d`   | `#87540d`   | `#87540d`   |                                                                                           |
 | `--color-buttonMenuSelectedBackground`      | `#fcf088`   | `#fcf088`   | `#fcf088`   |                                                                                           |
-| `--color-buttonMenuSelectedBackgroundHover` | `#f5e35d`   | `#f5e35d`   | `#98a1ae`   |                                                                                           |
+| `--color-buttonMenuSelectedBackgroundHover` | `#f5e35d`   | `#f5e35d`   | `#f5e35d`   |                                                                                           |
 | `--color-buttonMenuSelectedBorder`          | `#fcf088`   | `#fcf088`   | `#fcf088`   | `--color-buttonMenuSelectedBackground`                                                    |
 | `--color-buttonPrimaryText`                 | `#ffffff`   | `#ffffff`   | `#ffffff`   | `--color-accentContrast`                                                                  |
 | `--color-buttonPrimaryTextHover`            | `#ffffff`   | `#ffffff`   | `#ffffff`   | `--color-buttonPrimaryText`                                                               |
@@ -188,6 +207,43 @@ The **Follows** column names the variable a color is taken from, or worked out f
 | `--color-buttonBareDisabledBackground`      | `#00000000` | `#00000000` | `#00000000` | `--color-buttonBareBackground`                                                            |
 | `--color-buttonBareBackgroundHover`         | `#64646426` | `#c8c8c84d` | `#c8c8c84d` |                                                                                           |
 | `--color-buttonBareBackgroundActive`        | `#64646440` | `#c8c8c880` | `#c8c8c880` |                                                                                           |
+| `--color-buttonNormalContactShadow`         | `#0000000d` | `#0000002e` | `#0000002e` |                                                                                           |
+| `--color-buttonNormalRestBackground`        | `#ffffff`   | `#102a43`   | `#242733`   | `--color-buttonNormalBackground` in Light and Midnight                                    |
+| `--color-buttonNormalBorderHover`           | `#d9e2ec`   | `#829ab1`   | `#747c8b`   | `--color-borderStrong` in Dark and Midnight                                               |
+| `--color-buttonNormalBackgroundPressed`     | `#e8ecf0`   | `#243b53`   | `#373b4a`   | `--color-backgroundRaised` in Dark                                                        |
+| `--color-buttonNormalBorderPressed`         | `#9fb3c8`   | `#627d98`   | `#4d5768`   |                                                                                           |
+| `--color-buttonNormalDisabledFill`          | `#f7fafc`   | `#243b53`   | `#373b4a`   | `--color-backgroundHover` in Light, `--color-backgroundRaised` in Dark                    |
+| `--color-buttonPrimaryGradientEnd`          | `#8719e0`   | `#8719e0`   | `#8719e0`   |                                                                                           |
+| `--color-buttonPrimaryGradientHoverStart`   | `#a368fc`   | `#a368fc`   | `#a368fc`   |                                                                                           |
+| `--color-buttonPrimaryGradientHoverMiddle`  | `#9446ed`   | `#9446ed`   | `#9446ed`   |                                                                                           |
+| `--color-buttonPrimaryGradientHoverEnd`     | `#8d30e6`   | `#8d30e6`   | `#8d30e6`   |                                                                                           |
+| `--color-buttonPrimaryGradientPressedStart` | `#7a0ecc`   | `#7a0ecc`   | `#7a0ecc`   |                                                                                           |
+| `--color-buttonPrimaryGradientPressedEnd`   | `#580a94`   | `#580a94`   | `#580a94`   |                                                                                           |
+| `--color-buttonPrimaryDisabledFillStart`    | `#e8ecf0`   | `#334e68`   | `#373b4a`   |                                                                                           |
+| `--color-buttonPrimaryDisabledFillEnd`      | `#d4dae0`   | `#243b53`   | `#242733`   |                                                                                           |
+| `--color-buttonPrimaryDisabledRestText`     | `#486581`   | `#bcccdc`   | `#bdc5cf`   |                                                                                           |
+| `--color-buttonGhostText`                   | `#8719e0`   | `#dac4ff`   | `#dac4ff`   | `--color-accentSubtleText` in Light                                                       |
+| `--color-buttonGhostTextHover`              | `#690cb0`   | `#f2ebfe`   | `#f2ebfe`   |                                                                                           |
+| `--color-buttonGhostTextPressed`            | `#44056e`   | `#f2ebfe`   | `#f2ebfe`   |                                                                                           |
+| `--color-buttonGhostBackground`             | `#efe7fe`   | `#44056e`   | `#44056e`   | `--color-accentSubtle` in Light                                                           |
+| `--color-buttonGhostBackgroundHover`        | `#dac4ff`   | `#690cb0`   | `#690cb0`   |                                                                                           |
+| `--color-buttonGhostBackgroundPressed`      | `#b990ff`   | `#7a0ecc`   | `#7a0ecc`   |                                                                                           |
+| `--color-buttonGhostDisabledText`           | `#9446ed`   | `#627d98`   | `#747c8b`   | `--color-buttonNormalDisabledText` in Dark and Midnight                                   |
+| `--color-buttonGhostDisabledBackground`     | `#f9f6fe`   | `#243b53`   | `#373b4a`   | `--color-backgroundRaised` in Dark                                                        |
+| `--color-buttonDangerText`                  | `#ffffff`   | `#ffffff`   | `#ffffff`   |                                                                                           |
+| `--color-buttonDangerGradientEnd`           | `#cf1124`   | `#cf1124`   | `#cf1124`   |                                                                                           |
+| `--color-buttonDangerGradientHoverStart`    | `#ef4e4e`   | `#ef4e4e`   | `#ef4e4e`   |                                                                                           |
+| `--color-buttonDangerGradientHoverMiddle`   | `#e12d39`   | `#e12d39`   | `#e12d39`   |                                                                                           |
+| `--color-buttonDangerGradientHoverEnd`      | `#d91f2e`   | `#d91f2e`   | `#d91f2e`   |                                                                                           |
+| `--color-buttonDangerGradientPressedStart`  | `#cf1124`   | `#cf1124`   | `#cf1124`   |                                                                                           |
+| `--color-buttonDangerGradientPressedEnd`    | `#8a041a`   | `#8a041a`   | `#8a041a`   |                                                                                           |
+| `--color-buttonDangerDisabledText`          | `#ab091e`   | `#f86a6a`   | `#f86a6a`   |                                                                                           |
+| `--color-buttonDangerDisabledFillStart`     | `#ffe3e3`   | `#610316`   | `#610316`   |                                                                                           |
+| `--color-buttonDangerDisabledGradientEnd`   | `#ffbdbd`   | `#370613`   | `#370613`   |                                                                                           |
+| `--color-buttonMenuSelectedPressedFill`     | `#f2d047`   | `#f2d047`   | `#f2d047`   |                                                                                           |
+| `--color-buttonModeHoverGradientStart`      | `#e4d4ff`   | `#44427c`   | `#342553`   | `--color-accentSubtle` in Dark and Midnight                                               |
+| `--color-buttonModeHoverGradientEnd`        | `#e4d4ff`   | `#44056e`   | `#44056e`   |                                                                                           |
+| `--color-buttonModePressedFill`             | `#dac4ff`   | `#44056e`   | `#44056e`   |                                                                                           |
 | `--color-noticeBackground`                  | `#b0ffdf`   | `#00684d`   | `#00684d`   | `--color-success`, as a fill                                                              |
 | `--color-noticeBackgroundLight`             | `#dbffef`   | `#004c37`   | `#004c37`   | `--color-success`, as a fill                                                              |
 | `--color-noticeText`                        | `#00795a`   | `#6fe8bc`   | `#6fe8bc`   | `--color-success`, readable as text                                                       |
@@ -226,9 +282,6 @@ The **Follows** column names the variable a color is taken from, or worked out f
 | `--color-checkboxBackgroundSelected`        | `#8719e0`   | `#9446ed`   | `#9446ed`   | `--color-accent`                                                                          |
 | `--color-checkboxBorderSelected`            | `#8719e0`   | `#9446ed`   | `#9446ed`   | `--color-accent`                                                                          |
 | `--color-checkboxShadowSelected`            | `#8719e0`   | `#a45aff`   | `#a660ff`   | `--color-accentBorder`                                                                    |
-| `--color-checkboxToggleBackground`          | `#747c8b`   | `#242733`   | `#747c8b`   |                                                                                           |
-| `--color-checkboxToggleBackgroundSelected`  | `#8719e0`   | `#9446ed`   | `#9446ed`   | `--color-accent`                                                                          |
-| `--color-checkboxToggleDisabled`            | `#bdc5cf`   | `#747c8b`   | `#242733`   |                                                                                           |
 | `--color-pillBackground`                    | `#d9e2ec`   | `#243b53`   | `#4d5768`   |                                                                                           |
 | `--color-pillBackgroundLight`               | `#f7fafc`   | `#102a43`   | `#080811`   |                                                                                           |
 | `--color-pillText`                          | `#272630`   | `#d9e2ec`   | `#e8ecf0`   | `--color-text`                                                                            |

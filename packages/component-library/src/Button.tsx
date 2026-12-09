@@ -1,187 +1,328 @@
-import React, { forwardRef, useMemo } from 'react';
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react';
+import React, { Children, forwardRef, isValidElement } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Button as ReactAriaButton } from 'react-aria-components';
 
-import { css, cx } from '@emotion/css';
+import { css, cx, keyframes } from '@emotion/css';
 
-import { AnimatedLoading } from './icons/AnimatedLoading';
-import { styles } from './styles';
+import { focusRing, gradientFill, reducedMotion, styles } from './styles';
+import type { CSSProperties } from './styles';
 import { theme } from './theme';
-import {
-  componentSizeControl,
-  componentSizeText,
-  sizeResponsiveStyles,
-} from './tokens';
+import { componentSizeText, radius, spacing, tokens } from './tokens';
 import type { ComponentSize } from './tokens';
 import { View } from './View';
 
-const backgroundColor: {
-  [key in ButtonVariant | `${ButtonVariant}Disabled`]?: string;
-} = {
-  normal: theme.buttonNormalBackground,
-  normalDisabled: theme.buttonNormalDisabledBackground,
-  primary: theme.buttonPrimaryBackground,
-  primaryDisabled: theme.buttonPrimaryDisabledBackground,
-  bare: theme.buttonBareBackground,
-  bareDisabled: theme.buttonBareDisabledBackground,
-  menu: theme.buttonMenuBackground,
-  menuSelected: theme.buttonMenuSelectedBackground,
+type ButtonVariant =
+  | 'normal'
+  | 'primary'
+  | 'bare'
+  | 'ghost'
+  | 'delete'
+  | 'menu'
+  | 'menuSelected';
+
+type VariantStyle = {
+  rest: CSSProperties;
+  hovered?: CSSProperties;
+  pressed?: CSSProperties;
+  disabled: CSSProperties;
+  focusRing: string;
 };
 
-const backgroundColorHover: Record<
-  ButtonVariant | `${ButtonVariant}Disabled`,
-  CSSProperties['backgroundColor']
-> = {
-  normal: theme.buttonNormalBackgroundHover,
-  primary: theme.buttonPrimaryBackgroundHover,
-  bare: theme.buttonBareBackgroundHover,
-  menu: theme.buttonMenuBackgroundHover,
-  menuSelected: theme.buttonMenuSelectedBackgroundHover,
-  normalDisabled: 'transparent',
-  primaryDisabled: 'transparent',
-  bareDisabled: 'transparent',
-  menuDisabled: 'transparent',
-  menuSelectedDisabled: 'transparent',
+const contactShadow = `0 1px 2px ${theme.buttonNormalContactShadow}`;
+const menuPressedShadow = `inset 0 1px 3px ${theme.buttonNormalShadow}`;
+
+const variantStyles: Record<ButtonVariant, VariantStyle> = {
+  normal: {
+    rest: {
+      backgroundColor: theme.buttonNormalRestBackground,
+      borderColor: theme.border,
+      color: theme.buttonNormalText,
+      boxShadow: contactShadow,
+    },
+    hovered: {
+      backgroundColor: theme.buttonNormalBackgroundHover,
+      borderColor: theme.buttonNormalBorderHover,
+    },
+    pressed: {
+      backgroundColor: theme.buttonNormalBackgroundPressed,
+      borderColor: theme.buttonNormalBorderPressed,
+    },
+    disabled: {
+      backgroundColor: theme.buttonNormalDisabledFill,
+      borderColor: theme.border,
+      color: theme.buttonNormalDisabledText,
+    },
+    focusRing: theme.accentSubtleText,
+  },
+  primary: {
+    rest: {
+      ...gradientFill(
+        theme.buttonPrimaryGradientHoverEnd,
+        theme.buttonPrimaryGradientEnd,
+      ),
+      color: theme.buttonPrimaryText,
+      boxShadow: contactShadow,
+    },
+    hovered: gradientFill(
+      theme.buttonPrimaryGradientHoverStart,
+      [theme.buttonPrimaryGradientHoverMiddle, '24%'],
+      theme.buttonPrimaryGradientHoverEnd,
+    ),
+    pressed: gradientFill(
+      theme.buttonPrimaryGradientPressedStart,
+      theme.buttonPrimaryGradientPressedEnd,
+    ),
+    disabled: {
+      ...gradientFill(
+        theme.buttonPrimaryDisabledFillStart,
+        theme.buttonPrimaryDisabledFillEnd,
+      ),
+      color: theme.buttonPrimaryDisabledRestText,
+    },
+    focusRing: theme.accentSubtleText,
+  },
+  bare: {
+    rest: {
+      backgroundColor: theme.buttonBareBackground,
+      color: theme.buttonBareText,
+    },
+    hovered: { backgroundColor: theme.buttonBareBackgroundHover },
+    pressed: { backgroundColor: theme.buttonBareBackgroundActive },
+    disabled: {
+      backgroundColor: theme.buttonBareDisabledBackground,
+      color: theme.buttonBareDisabledText,
+    },
+    focusRing: theme.accentSubtleText,
+  },
+  ghost: {
+    rest: {
+      backgroundColor: theme.buttonGhostBackground,
+      color: theme.buttonGhostText,
+    },
+    hovered: {
+      backgroundColor: theme.buttonGhostBackgroundHover,
+      color: theme.buttonGhostTextHover,
+    },
+    pressed: {
+      backgroundColor: theme.buttonGhostBackgroundPressed,
+      color: theme.buttonGhostTextPressed,
+    },
+    disabled: {
+      backgroundColor: theme.buttonGhostDisabledBackground,
+      color: theme.buttonGhostDisabledText,
+    },
+    focusRing: theme.accentSubtleText,
+  },
+  delete: {
+    rest: {
+      ...gradientFill(
+        theme.buttonDangerGradientHoverEnd,
+        theme.buttonDangerGradientEnd,
+      ),
+      color: theme.buttonDangerText,
+      boxShadow: contactShadow,
+    },
+    hovered: gradientFill(
+      theme.buttonDangerGradientHoverStart,
+      [theme.buttonDangerGradientHoverMiddle, '24%'],
+      theme.buttonDangerGradientHoverEnd,
+    ),
+    pressed: gradientFill(
+      theme.buttonDangerGradientPressedStart,
+      theme.buttonDangerGradientPressedEnd,
+    ),
+    disabled: {
+      ...gradientFill(
+        theme.buttonDangerDisabledFillStart,
+        theme.buttonDangerDisabledGradientEnd,
+      ),
+      color: theme.buttonDangerDisabledText,
+    },
+    focusRing: theme.accentSubtleText,
+  },
+  menu: {
+    rest: {
+      backgroundColor: theme.buttonMenuBackground,
+      borderColor: theme.buttonMenuBorder,
+      color: theme.buttonMenuText,
+    },
+    hovered: {
+      backgroundColor: theme.buttonMenuBackgroundHover,
+      color: theme.buttonMenuTextHover,
+    },
+    pressed: {
+      backgroundColor: theme.buttonMenuBackgroundHover,
+      color: theme.buttonMenuText,
+      boxShadow: menuPressedShadow,
+    },
+    disabled: {
+      backgroundColor: theme.sidebarBackground,
+      borderColor: theme.sidebarBorder,
+      color: theme.sidebarTextMuted,
+    },
+    focusRing: theme.sidebarItemAccentSelected,
+  },
+  menuSelected: {
+    rest: {
+      backgroundColor: theme.buttonMenuSelectedBackground,
+      borderColor: theme.buttonMenuSelectedBorder,
+      color: theme.buttonMenuSelectedText,
+    },
+    hovered: { backgroundColor: theme.buttonMenuSelectedBackgroundHover },
+    pressed: {
+      backgroundColor: theme.buttonMenuSelectedPressedFill,
+      boxShadow: menuPressedShadow,
+    },
+    disabled: {
+      backgroundColor: theme.sidebarControlBackground,
+      borderColor: theme.sidebarBorder,
+      color: theme.sidebarTextMuted,
+    },
+    focusRing: theme.sidebarItemAccentSelected,
+  },
 };
 
-const borderColor: {
-  [
-    key in ButtonVariant | `${ButtonVariant}Disabled`
-  ]?: CSSProperties['borderColor'];
-} = {
-  normal: theme.buttonNormalBorder,
-  normalDisabled: theme.buttonNormalDisabledBorder,
-  primary: theme.buttonPrimaryBorder,
-  primaryDisabled: theme.buttonPrimaryDisabledBorder,
-  menu: theme.buttonMenuBorder,
-  menuSelected: theme.buttonMenuSelectedBorder,
+type ButtonSizeValues = {
+  height: number;
+  paddingX: number;
+  fontSize: number;
+  lineHeight: string;
+  borderRadius: number;
 };
 
-const textColor: {
-  [key in ButtonVariant | `${ButtonVariant}Disabled`]?: CSSProperties['color'];
-} = {
-  normal: theme.buttonNormalText,
-  normalDisabled: theme.buttonNormalDisabledText,
-  primary: theme.buttonPrimaryText,
-  primaryDisabled: theme.buttonPrimaryDisabledText,
-  bare: theme.buttonBareText,
-  bareDisabled: theme.buttonBareDisabledText,
-  menu: theme.buttonMenuText,
-  menuSelected: theme.buttonMenuSelectedText,
-};
-
-const textColorHover: {
-  [key in ButtonVariant]?: string;
-} = {
-  normal: theme.buttonNormalTextHover,
-  primary: theme.buttonPrimaryTextHover,
-  bare: theme.buttonBareTextHover,
-  menu: theme.buttonMenuTextHover,
-  menuSelected: theme.buttonMenuSelectedTextHover,
-};
-
-const _getBorder = (
-  variant: ButtonVariant,
-  variantWithDisabled: keyof typeof borderColor,
-): string => {
-  switch (variant) {
-    case 'bare':
-      return 'none';
-
-    default:
-      return '1px solid ' + borderColor[variantWithDisabled];
-  }
-};
-
-const _getPadding = (variant: ButtonVariant): string => {
-  switch (variant) {
-    case 'bare':
-      return '5px';
-    default:
-      return '5px 10px';
-  }
-};
-
-const _getHoveredStyles = (variant: ButtonVariant): CSSProperties => ({
-  ...(variant !== 'bare' && styles.shadow),
-  backgroundColor: backgroundColorHover[variant],
-  color: textColorHover[variant],
-  cursor: 'pointer',
-});
-
-const _getActiveStyles = (
-  variant: ButtonVariant,
-  bounce: boolean,
-): CSSProperties => {
-  switch (variant) {
-    case 'bare':
-      return { backgroundColor: theme.buttonBareBackgroundActive };
-    default:
-      return {
-        transform: bounce ? 'translateY(1px)' : undefined,
-        boxShadow: `0 1px 4px 0 ${
-          variant === 'primary'
-            ? theme.buttonPrimaryShadow
-            : theme.buttonNormalShadow
-        }`,
-        transition: 'none',
-      };
-  }
-};
-
-// Builds the padding/typography overrides for an explicit `size`, varying
-// by breakpoint via media queries (no per-instance hooks). Bare buttons
-// use uniform padding; framed buttons use the paddingX/paddingY split.
-const getButtonSizeOverrides = (
-  size: ComponentSize,
-  isBare: boolean,
-): Record<string, unknown> => {
-  const control = componentSizeControl[size];
-  const text = componentSizeText[size];
-
-  const getGroupStyles = (group: keyof typeof control) => {
-    const { paddingY, paddingX, minHeight } = control[group];
-    const { fontSize, lineHeight } = text[group];
-
-    return {
-      padding: isBare ? `${paddingY}px` : `${paddingY}px ${paddingX}px`,
-      ...(minHeight != null ? { minHeight } : null),
-      fontSize,
-      // Medium matches today's default look, which inherits line-height;
-      // only the other sizes force their scale line-height.
-      ...(size === 'medium' ? {} : { lineHeight }),
-    };
-  };
-
-  return sizeResponsiveStyles({
-    narrow: getGroupStyles('narrow'),
-    small: getGroupStyles('small'),
-    medium: getGroupStyles('medium'),
-    wide: getGroupStyles('wide'),
-  });
-};
-
-const buttonSizeOverrides: Record<
-  ComponentSize,
-  { bare: Record<string, unknown>; framed: Record<string, unknown> }
-> = {
+// Paper's size scale: 24, 32, 36 and 40 px tall buttons.
+const buttonSizes: Record<ComponentSize, ButtonSizeValues> = {
   small: {
-    bare: getButtonSizeOverrides('small', true),
-    framed: getButtonSizeOverrides('small', false),
+    height: 24,
+    paddingX: spacing.sm,
+    fontSize: 12,
+    lineHeight: '16px',
+    borderRadius: radius.sm,
   },
   medium: {
-    bare: getButtonSizeOverrides('medium', true),
-    framed: getButtonSizeOverrides('medium', false),
+    height: 32,
+    paddingX: 10,
+    fontSize: 13,
+    lineHeight: '18px',
+    borderRadius: radius.buttonSm,
   },
   large: {
-    bare: getButtonSizeOverrides('large', true),
-    framed: getButtonSizeOverrides('large', false),
+    height: 36,
+    paddingX: spacing.md,
+    fontSize: 13,
+    lineHeight: '18px',
+    borderRadius: radius.buttonMd,
   },
   'extra-large': {
-    bare: getButtonSizeOverrides('extra-large', true),
-    framed: getButtonSizeOverrides('extra-large', false),
+    height: 40,
+    paddingX: spacing.md,
+    fontSize: 14,
+    lineHeight: '20px',
+    borderRadius: radius.buttonMd,
   },
 };
+
+// Large and extra-large keep the bigger mobile text they had before, since
+// Paper only shows desktop sizes.
+const narrowTextSizes: ComponentSize[] = ['large', 'extra-large'];
+
+function getSizeStyles(
+  size: ComponentSize,
+  isIconOnly: boolean,
+): CSSProperties {
+  const { height, paddingX, fontSize, lineHeight, borderRadius } =
+    buttonSizes[size];
+  const narrowText = narrowTextSizes.includes(size)
+    ? componentSizeText[size].narrow
+    : null;
+
+  return {
+    minHeight: height,
+    paddingBlock: 0,
+    paddingInline: isIconOnly ? 0 : paddingX,
+    ...(isIconOnly ? { width: height, height } : null),
+    borderRadius,
+    fontSize: narrowText?.fontSize ?? fontSize,
+    lineHeight: narrowText?.lineHeight ?? lineHeight,
+    ...(narrowText && {
+      [`@media (min-width: ${tokens.breakpoint_small})`]: {
+        fontSize,
+        lineHeight,
+      },
+    }),
+  };
+}
+
+function getUnsizedStyles(variant: ButtonVariant): CSSProperties {
+  switch (variant) {
+    case 'bare':
+      return { padding: 5, borderRadius: radius.sm };
+    case 'menu':
+    case 'menuSelected':
+      return {
+        padding: '5px 10px',
+        minHeight: 32,
+        borderRadius: radius.buttonSm,
+      };
+    default:
+      return { padding: '5px 10px', borderRadius: radius.buttonSm };
+  }
+}
+
+// An icon-only button has one element child and an accessible name, which
+// Paper asks every icon-only button to have.
+function isIconOnlyButton(children: ReactNode, ariaLabel: unknown) {
+  if (ariaLabel == null) {
+    return false;
+  }
+  const items = Children.toArray(children);
+  return items.length === 1 && isValidElement(items[0]);
+}
+
+function getButtonClassName({
+  variant,
+  isDisabled,
+  size,
+  bounce,
+  isIconOnly,
+}: {
+  variant: ButtonVariant;
+  isDisabled: boolean;
+  size: ComponentSize | undefined;
+  bounce: boolean;
+  isIconOnly: boolean;
+}) {
+  const style = variantStyles[variant];
+  const hasBorder = variant !== 'bare' || size != null;
+
+  return css({
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    margin: 0,
+    overflow: 'hidden',
+    display: 'flex',
+    border: hasBorder ? '1px solid transparent' : 'none',
+    backgroundOrigin: 'border-box',
+    transition: 'transform 80ms ease-out',
+    WebkitAppRegion: 'no-drag',
+    ...styles.smallText,
+    fontWeight: 500,
+    ...(size ? getSizeStyles(size, isIconOnly) : getUnsizedStyles(variant)),
+    ...(isDisabled ? style.disabled : style.rest),
+    '&[data-hovered]': { cursor: 'pointer', ...style.hovered },
+    '&[data-pressed]': {
+      ...style.pressed,
+      // Paper scales every enabled button to 98% on press.
+      ...(bounce && { transform: 'scale(0.98)' }),
+    },
+    '&[data-focus-visible]': focusRing(style.focusRing),
+    [reducedMotion]: {
+      transition: 'none',
+      '&[data-pressed]': { transform: 'none' },
+    },
+  });
+}
 
 type ButtonProps = Omit<
   ComponentPropsWithoutRef<typeof ReactAriaButton>,
@@ -193,8 +334,6 @@ type ButtonProps = Omit<
   children?: ReactNode;
 };
 
-type ButtonVariant = 'normal' | 'primary' | 'bare' | 'menu' | 'menuSelected';
-
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (props, ref) => {
     const {
@@ -205,36 +344,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ...restProps
     } = props;
 
-    const variantWithDisabled: ButtonVariant | `${ButtonVariant}Disabled` =
-      props.isDisabled ? `${variant}Disabled` : variant;
-
-    const sizeOverrides = size
-      ? buttonSizeOverrides[size][variant === 'bare' ? 'bare' : 'framed']
-      : null;
-
-    const defaultButtonClassName: string = useMemo(
-      () =>
-        css({
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-          padding: _getPadding(variant),
-          margin: 0,
-          overflow: 'hidden',
-          display: 'flex',
-          borderRadius: 4,
-          backgroundColor: backgroundColor[variantWithDisabled],
-          border: _getBorder(variant, variantWithDisabled),
-          color: textColor[variantWithDisabled],
-          transition: 'box-shadow .25s',
-          WebkitAppRegion: 'no-drag',
-          ...styles.smallText,
-          ...sizeOverrides,
-          '&[data-hovered]': _getHoveredStyles(variant),
-          '&[data-pressed]': _getActiveStyles(variant, bounce),
-        }),
-      [bounce, variant, variantWithDisabled, sizeOverrides],
-    );
+    const defaultButtonClassName = getButtonClassName({
+      variant,
+      isDisabled: Boolean(props.isDisabled),
+      size,
+      bounce,
+      isIconOnly: isIconOnlyButton(children, props['aria-label']),
+    });
 
     const className = restProps.className;
 
@@ -260,6 +376,25 @@ type ButtonWithLoadingProps = ButtonProps & {
   isLoading?: boolean;
 };
 
+const spin = keyframes({
+  from: { transform: 'rotate(0deg)' },
+  to: { transform: 'rotate(360deg)' },
+});
+
+const spinnerClassName = css({
+  display: 'block',
+  flexShrink: 0,
+  animationName: spin,
+  animationDuration: '0.8s',
+  animationTimingFunction: 'linear',
+  animationIterationCount: 'infinite',
+  [reducedMotion]: {
+    animationDuration: '2.4s',
+  },
+});
+
+const spinnerTrackStyle: CSSProperties = { opacity: 0.28 };
+
 export const ButtonWithLoading = forwardRef<
   HTMLButtonElement,
   ButtonWithLoadingProps
@@ -269,6 +404,7 @@ export const ButtonWithLoading = forwardRef<
     <Button
       {...buttonProps}
       ref={ref}
+      aria-busy={isLoading || undefined}
       style={buttonRenderProps => ({
         position: 'relative',
         ...(typeof style === 'function' ? style(buttonRenderProps) : style),
@@ -286,7 +422,22 @@ export const ButtonWithLoading = forwardRef<
             justifyContent: 'center',
           }}
         >
-          <AnimatedLoading style={{ width: 20, height: 20 }} />
+          {/* Paper's spinner: a faint track with a half-circle arc. */}
+          <svg
+            className={spinnerClassName}
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx={12} cy={12} r={8} style={spinnerTrackStyle} />
+            <path d="M12 4a8 8 0 0 1 8 8 8 8 0 0 1-8 8" />
+          </svg>
         </View>
       )}
       <View

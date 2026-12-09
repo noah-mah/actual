@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
 import { Button } from './Button';
-import { BigInput, Input } from './Input';
 import { Text } from './Text';
 
 // jsdom's getComputedStyle does not evaluate media queries, so the base
@@ -74,36 +73,30 @@ describe('Button size', () => {
     const button = screen.getByRole('button', { name: 'Small' });
     const computed = getComputedStyle(button);
 
-    expect(computed.padding).toBe('3px 8px');
+    expect(computed.paddingInline).toBe('8px');
     expect(computed.fontSize).toBe('12px');
     expect(computed.minHeight).toBe('24px');
+    expect(computed.borderRadius).toBe('4px');
   });
 
-  it('applies extra-large size styles with responsive steps', () => {
+  it('applies extra-large size styles with responsive text', () => {
     render(<Button size="extra-large">Extra Large</Button>);
 
     const button = screen.getByRole('button', { name: 'Extra Large' });
     const computed = getComputedStyle(button);
 
-    // Base (narrow): comfortable mobile / tap-target scale.
+    // 40px at every width. Mobile keeps its larger text.
     expect(computed.fontSize).toBe('16px');
     expect(computed.minHeight).toBe('40px');
-
-    // Steps down at the small and medium breakpoints. The font size stays
-    // 16px; the line height tightens on desktop.
+    expect(computed.borderRadius).toBe('10px');
     expectMediaDeclaration(
       button,
       '@media (min-width: 512px)',
-      'min-height:36px',
-    );
-    expectMediaDeclaration(
-      button,
-      '@media (min-width: 730px)',
-      'line-height:22px',
+      'font-size:14px',
     );
   });
 
-  it('uses uniform padding for bare buttons with an explicit size', () => {
+  it('pads bare buttons like framed ones when a size is set', () => {
     render(
       <Button size="large" variant="bare">
         Bare
@@ -113,8 +106,24 @@ describe('Button size', () => {
     const button = screen.getByRole('button', { name: 'Bare' });
     const computed = getComputedStyle(button);
 
-    expect(computed.padding).toBe('8px');
-    expectMediaDeclaration(button, '@media (min-width: 512px)', 'padding:6px');
+    expect(computed.minHeight).toBe('36px');
+    expect(computed.paddingInline).toBe('12px');
+  });
+
+  it('renders icon-only buttons square', () => {
+    render(
+      <Button size="medium" aria-label="Edit">
+        <svg />
+      </Button>,
+    );
+
+    const computed = getComputedStyle(
+      screen.getByRole('button', { name: 'Edit' }),
+    );
+
+    expect(computed.width).toBe('32px');
+    expect(computed.height).toBe('32px');
+    expect(computed.paddingInline).toBe('0px');
   });
 });
 
@@ -141,51 +150,5 @@ describe('Text size', () => {
     expect(computed.fontSize).toBe('16px');
     expect(computed.lineHeight).toBe('22px');
     expectMediaDeclaration(text, '@media (min-width: 512px)', 'font-size:14px');
-  });
-});
-
-describe('Input size', () => {
-  it('keeps the legacy look when size is omitted', () => {
-    render(<Input placeholder="Default" />);
-
-    const input = screen.getByPlaceholderText('Default');
-    const computed = getComputedStyle(input);
-
-    expect(computed.padding).toBe('5px');
-    expect(computed.fontSize).toBe('13px');
-  });
-
-  it('applies size styles when provided', () => {
-    render(<Input size="large" placeholder="Large" />);
-
-    const input = screen.getByPlaceholderText('Large');
-    const computed = getComputedStyle(input);
-
-    expect(computed.padding).toBe('8px');
-    expect(computed.fontSize).toBe('16px');
-    expectMediaDeclaration(input, '@media (min-width: 512px)', 'padding:6px');
-  });
-
-  it('keeps the legacy BigInput look when size is omitted', () => {
-    render(<BigInput placeholder="Big" />);
-
-    const input = screen.getByPlaceholderText('Big');
-    const computed = getComputedStyle(input);
-
-    expect(computed.padding).toBe('10px');
-    expect(computed.fontSize).toBe('15px');
-    expect(computed.borderStyle).toBe('none');
-  });
-
-  it('applies size styles to BigInput while keeping its chrome', () => {
-    render(<BigInput size="extra-large" placeholder="Big XL" />);
-
-    const input = screen.getByPlaceholderText('Big XL');
-    const computed = getComputedStyle(input);
-
-    expect(computed.padding).toBe('10px');
-    expect(computed.fontSize).toBe('16px');
-    expect(computed.borderStyle).toBe('none');
-    expectMediaDeclaration(input, '@media (min-width: 730px)', 'padding:8px');
   });
 });

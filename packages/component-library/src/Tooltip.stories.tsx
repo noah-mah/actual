@@ -26,7 +26,40 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'A basic tooltip displayed on hover after a short delay.',
+        story:
+          'A basic tooltip displayed on hover after a 300 ms delay. It uses the Compact size (12 px text, 8 px radius), opens above the trigger 8 px away, and flips when it runs out of room.',
+      },
+    },
+  },
+};
+
+export const Medium: Story = {
+  args: {
+    content: 'Last synced 2 minutes ago',
+    size: 'medium',
+    children: <Button>Sync</Button>,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Use `size="medium"` (14 px text, 10 px radius) for a longer hint.',
+      },
+    },
+  },
+};
+
+export const WithArrow: Story = {
+  args: {
+    content: 'Last synced 2 minutes ago',
+    showArrow: true,
+    children: <Button>Sync</Button>,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Pass `showArrow` to add a caret pointing at the trigger. It works with both sizes and follows the tooltip when it flips.',
       },
     },
   },

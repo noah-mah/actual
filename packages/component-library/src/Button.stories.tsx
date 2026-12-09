@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Button } from './Button';
+import { Button, ButtonWithLoading } from './Button';
+import { SvgAdd, SvgCheveronRight } from './icons/v1';
+import { SvgPencil1 } from './icons/v2';
+import { theme } from './theme';
 import { View } from './View';
 
 const meta = {
@@ -16,6 +19,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const variants = ['normal', 'primary', 'bare', 'ghost', 'delete'] as const;
+const sizes = [
+  ['small', 24],
+  ['medium', 32],
+  ['large', 36],
+  ['extra-large', 40],
+] as const;
+
 export const Default: Story = {
   args: {
     children: 'Button',
@@ -24,7 +35,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          'A basic button. Without an explicit size it keeps the legacy compact look.',
+          'A basic button. Without an explicit size it keeps its compact padding instead of a fixed height.',
       },
     },
   },
@@ -32,16 +43,39 @@ export const Default: Story = {
 
 export const Variants: Story = {
   render: () => (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      <Button>Normal</Button>
-      <Button variant="primary">Primary</Button>
-      <Button variant="bare">Bare</Button>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {variants.map(variant => (
+        <Button key={variant} variant={variant} size="large">
+          {variant[0].toUpperCase() + variant.slice(1)}
+        </Button>
+      ))}
     </View>
   ),
   parameters: {
     docs: {
       description: {
-        story: 'The available button variants: normal, primary and bare.',
+        story:
+          'Use Primary for the main action and Normal for secondary actions. Ghost gives quiet actions a tinted surface. Bare fits dense tables and toolbars. Reserve Delete for destructive actions.',
+      },
+    },
+  },
+};
+
+export const Disabled: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {variants.map(variant => (
+        <Button key={variant} variant={variant} size="large" isDisabled>
+          {variant[0].toUpperCase() + variant.slice(1)}
+        </Button>
+      ))}
+    </View>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Disabled buttons drop the contact shadow. Disabled Primary stays neutral and disabled Delete stays red.',
       },
     },
   },
@@ -49,18 +83,19 @@ export const Variants: Story = {
 
 export const Sizes: Story = {
   render: () => (
-    <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-      <Button size="small">Small</Button>
-      <Button size="medium">Medium</Button>
-      <Button size="large">Large</Button>
-      <Button size="extra-large">Extra Large</Button>
+    <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+      {sizes.map(([size, height]) => (
+        <Button key={size} size={size}>
+          {`${size} · ${height}`}
+        </Button>
+      ))}
     </View>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          'Standard sizes. Values adapt to the viewport: resize the story canvas below 512px, 730px and 1100px to see the responsive steps.',
+          'Small, medium, large and extra-large are 24, 32, 36 and 40 px tall. Small uses a 4 px radius, medium 8 px, and large and extra-large 10 px.',
       },
     },
   },
@@ -68,22 +103,18 @@ export const Sizes: Story = {
 
 export const SizeVariantGrid: Story = {
   render: () => (
-    <View style={{ gap: 10 }}>
-      {(['small', 'medium', 'large', 'extra-large'] as const).map(size => (
+    <View style={{ gap: 8 }}>
+      {sizes.map(([size]) => (
         <View
           key={size}
-          style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}
+          style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}
         >
-          <View style={{ width: 90 }}>
-            {size === 'extra-large' ? 'extra-large' : size}
-          </View>
-          <Button size={size}>Normal</Button>
-          <Button size={size} variant="primary">
-            Primary
-          </Button>
-          <Button size={size} variant="bare">
-            Bare
-          </Button>
+          <View style={{ width: 90 }}>{size}</View>
+          {variants.map(variant => (
+            <Button key={variant} size={size} variant={variant}>
+              {variant[0].toUpperCase() + variant.slice(1)}
+            </Button>
+          ))}
         </View>
       ))}
     </View>
@@ -91,21 +122,112 @@ export const SizeVariantGrid: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Every size across the normal, primary and bare variants.',
+        story: 'Every size across every variant.',
       },
     },
   },
 };
 
-export const Disabled: Story = {
-  args: {
-    children: 'Disabled button',
-    isDisabled: true,
-  },
+export const WithIcons: Story = {
+  render: () => (
+    <View style={{ gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        <Button variant="primary" size="large">
+          <SvgAdd width={18} height={18} style={{ marginRight: 4 }} />
+          Add transaction
+        </Button>
+        <Button size="large">
+          Continue
+          <SvgCheveronRight width={18} height={18} style={{ marginLeft: 4 }} />
+        </Button>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+        {(
+          [
+            ['small', 14],
+            ['medium', 16],
+            ['large', 18],
+          ] as const
+        ).map(([size, iconSize]) => (
+          <Button key={size} size={size} aria-label="Edit">
+            <SvgPencil1 width={iconSize} height={iconSize} />
+          </Button>
+        ))}
+        {(
+          [
+            ['small', 14],
+            ['medium', 16],
+            ['large', 18],
+          ] as const
+        ).map(([size, iconSize]) => (
+          <Button key={size} variant="bare" size={size} aria-label="Edit">
+            <SvgPencil1 width={iconSize} height={iconSize} />
+          </Button>
+        ))}
+      </View>
+    </View>
+  ),
   parameters: {
     docs: {
       description: {
-        story: 'Disabled buttons prevent user interaction.',
+        story:
+          'Leading and trailing icons, and icon-only buttons. A sized button with one element child and an `aria-label` renders square. Use 14, 16 and 18 px icons in 24, 32 and 36 px buttons.',
+      },
+    },
+  },
+};
+
+export const Menu: Story = {
+  render: () => (
+    <View
+      style={{
+        flexDirection: 'row',
+        gap: 8,
+        padding: 8,
+        borderRadius: 8,
+        backgroundColor: theme.sidebarBackground,
+      }}
+    >
+      <Button variant="menu">Menu</Button>
+      <Button variant="menuSelected">Selected</Button>
+      <Button variant="menu" isDisabled>
+        Menu
+      </Button>
+      <Button variant="menuSelected" isDisabled>
+        Selected
+      </Button>
+    </View>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `menu` and `menuSelected` variants for actions on the dark sidebar surface. They do not scale on press, and their focus ring uses the sidebar accent.',
+      },
+    },
+  },
+};
+
+export const WithLoading: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <ButtonWithLoading size="large">Save</ButtonWithLoading>
+      <ButtonWithLoading size="large" variant="primary">
+        Save
+      </ButtonWithLoading>
+      <ButtonWithLoading size="large" isLoading>
+        Save
+      </ButtonWithLoading>
+      <ButtonWithLoading size="large" variant="primary" isLoading>
+        Save
+      </ButtonWithLoading>
+    </View>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'While loading, the label is hidden but keeps its width, and a 20 px spinner takes its place.',
       },
     },
   },

@@ -1,10 +1,12 @@
-import { wcagContrast } from 'culori';
+import { converter, wcagContrast } from 'culori';
 
 import { deriveAccentCss } from './accent';
 import { deriveAccent, derivedAccentTokens } from './source/derive';
 import { palette } from './source/palette';
 
 import { darkThemeCss, lightThemeCss } from './index';
+
+const toOklch = converter('oklch');
 
 function declarations(css: string | null) {
   return Object.fromEntries(
@@ -33,6 +35,17 @@ describe('deriveAccentCss', () => {
       'accentBorder',
       'accentSubtle',
       'accentSubtleText',
+      'buttonPrimaryGradientEnd',
+      'buttonPrimaryGradientHoverStart',
+      'buttonPrimaryGradientHoverMiddle',
+      'buttonPrimaryGradientHoverEnd',
+      'buttonPrimaryGradientPressedStart',
+      'buttonPrimaryGradientPressedEnd',
+      'checkboxToggleBackgroundSelected',
+      'checkboxToggleBackgroundSelectedTop',
+      'checkboxToggleBorderSelected',
+      'checkboxToggleHighlightSelected',
+      'checkboxToggleIndicatorSelected',
       'sidebarItemAccentSelected',
       'menuItemTextHeader',
       'menuKeybindingText',
@@ -43,6 +56,64 @@ describe('deriveAccentCss', () => {
       4.5,
     );
   });
+
+  it('moves the Primary button and Toggle shades onto a custom accent', () => {
+    const accent = '#0a7d5a';
+    const derived = declarations(
+      deriveAccentCss('light', `:root { --color-accent: ${accent}; }`),
+    );
+    const lightness = (css: string) => toOklch(css)?.l ?? 0;
+
+    expect(derived.buttonPrimaryGradientEnd).toBe(accent);
+    expect(derived.checkboxToggleBackgroundSelected).toBe(accent);
+    // Shades keep their lightness step from the default purple accent.
+    expect(lightness(derived.buttonPrimaryGradientHoverStart)).toBeCloseTo(
+      lightness(accent) +
+        lightness(palette.purple300) -
+        lightness(palette.purple500),
+      2,
+    );
+    expect(lightness(derived.buttonPrimaryGradientPressedEnd)).toBeLessThan(
+      lightness(accent),
+    );
+  });
+
+  it('keeps shades a theme sets itself and derives them in dark themes', () => {
+    const derived = declarations(
+      deriveAccentCss(
+        'dark',
+        ':root { --color-accent: #0a7d5a; --color-checkboxToggleBackgroundSelected: #123456; }',
+      ),
+    );
+
+    expect(derived.checkboxToggleBackgroundSelected).toBeUndefined();
+    expect(derived.buttonPrimaryGradientPressedEnd).toBeDefined();
+  });
+
+  it.each(['#0a7d5a', '#d81b60', '#1565c0', '#f9a825'])(
+    'keeps Primary text readable on the gradient derived from %s',
+    accent => {
+      const derived = declarations(
+        deriveAccentCss('light', `:root { --color-accent: ${accent}; }`),
+      );
+      const text = deriveAccent(accent, {
+        surface: '#ffffff',
+        page: '#ffffff',
+        mobilePage: '#ffffff',
+      }).accentContrast;
+      // The middle of each gradient carries the label. Paper's own purple
+      // hover middle gives white text about 4:1, so hold derived shades to
+      // the 3:1 large-text floor.
+      for (const stop of [
+        'buttonPrimaryGradientEnd',
+        'buttonPrimaryGradientHoverMiddle',
+        'buttonPrimaryGradientPressedStart',
+      ]) {
+        expect(derived[stop]).toBeDefined();
+        expect(wcagContrast(text, derived[stop])).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
 
   it('keeps the sidebar selection readable on the sidebar for any accent', () => {
     for (const accent of ['#0a7d5a', '#ffd84d', '#1a1a1a', '#d32f2f']) {

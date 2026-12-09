@@ -20,4 +20,7 @@ export type TokenDefinition = TokenValues & {
   fallback?: string;
   description?: string;
   deprecated?: { replacedBy: string };
+  // A shade of the default accent. With a custom accent it is re-derived,
+  // keeping its lightness step from the default accent (see accentShade).
+  followsAccent?: true;
 };

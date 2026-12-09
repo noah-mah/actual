@@ -5,6 +5,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button';
 import { Menu } from './Menu';
 import { Popover } from './Popover';
+import { Text } from './Text';
+import { theme } from './theme';
 import { View } from './View';
 
 const meta = {
@@ -35,7 +37,10 @@ export const Default: Story = {
           isOpen={isOpen}
           onOpenChange={setIsOpen}
         >
-          <View style={{ padding: 10 }}>Popover content</View>
+          <PanelContent
+            title="Popover content"
+            body="Anything goes inside: a menu, a calendar or a form."
+          />
         </Popover>
       </>
     );
@@ -43,7 +48,44 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'A basic popover triggered by a button click.',
+        story:
+          'A basic popover triggered by a button click. It opens below the trigger, aligned to its end, 8 px away, and flips when it runs out of room. Focus moves into the panel; Escape or an outside click closes it and focus returns to the trigger.',
+      },
+    },
+  },
+};
+
+export const WithArrow: Story = {
+  render: () => {
+    const triggerRef = useRef(null);
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+      <>
+        <Button ref={triggerRef} onPress={() => setIsOpen(!isOpen)}>
+          Details
+        </Button>
+        <Popover
+          triggerRef={triggerRef}
+          placement="top"
+          showArrow
+          isOpen={isOpen}
+          onOpenChange={setIsOpen}
+          aria-label="Statement balance"
+        >
+          <PanelContent
+            title="Statement balance"
+            body="The balance from your latest bank statement."
+          />
+        </Popover>
+      </>
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Pass `showArrow` to point the panel at a small trigger. The arrow follows the panel when it flips.',
       },
     },
   },
@@ -103,7 +145,7 @@ export const CustomPlacement: Story = {
           isOpen={isOpen}
           onOpenChange={setIsOpen}
         >
-          <View style={{ padding: 10 }}>
+          <View style={{ padding: 16 }}>
             This popover is placed at bottom start.
           </View>
         </Popover>
@@ -151,3 +193,23 @@ export const CustomStyle: Story = {
     },
   },
 };
+
+// Paper's example content: a 260 px panel with 16 px padding.
+function PanelContent({ title, body }: { title: string; body: string }) {
+  return (
+    <View style={{ width: 260, padding: 16, gap: 8 }}>
+      <Text style={{ fontSize: 14, lineHeight: '20px', fontWeight: 600 }}>
+        {title}
+      </Text>
+      <Text
+        style={{
+          fontSize: 14,
+          lineHeight: '20px',
+          color: theme.pageTextLight,
+        }}
+      >
+        {body}
+      </Text>
+    </View>
+  );
+}

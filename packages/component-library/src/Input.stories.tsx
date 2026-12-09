@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Input } from './Input';
+import { SvgCheveronDown } from './icons/v1';
+import { SvgInformationCircle, SvgSearchAlternate } from './icons/v2';
+import { BigInput, Input, ResponsiveInput } from './Input';
+import { theme } from './theme';
 import { View } from './View';
 
 const meta = {
@@ -196,7 +199,9 @@ export const NumberInput: Story = {
 export const PasswordInput: Story = {
   args: {
     type: 'password',
-    placeholder: 'Enter password',
+    size: 'extra-large',
+    defaultValue: 'correct horse',
+    hint: 'Use your Actual password.',
   },
   decorators: [
     Story => (
@@ -208,7 +213,8 @@ export const PasswordInput: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'Password input masks the entered text.',
+        story:
+          'Password input masks the entered text. Sign-in and setup forms use the Extra large size.',
       },
     },
   },
@@ -234,7 +240,172 @@ export const Sizes: Story = {
     docs: {
       description: {
         story:
-          'The standard size vocabulary. Values adapt to the viewport: resize the story canvas below 512px, 730px and 1100px to see the responsive steps.',
+          'Small, Medium, Large and Extra large are 32, 36, 40 and 44px tall at every width. The heights are minimums. Without a size, Input keeps its compact metrics for dense layouts such as table cells.',
+      },
+    },
+  },
+};
+
+export const States: Story = {
+  render: () => (
+    <View style={{ gap: 10 }}>
+      <Input size="medium" defaultValue="Whole Foods" />
+      <Input size="medium" placeholder="Payee" />
+      <Input size="medium" defaultValue="Whole Foods" disabled />
+      <Input size="medium" defaultValue="not-an-email" aria-invalid />
+    </View>
+  ),
+  decorators: [
+    Story => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Default, placeholder, disabled and invalid. Hover and focus thicken the outline inwards, so the field never shifts.',
+      },
+    },
+  },
+};
+
+export const WithHint: Story = {
+  args: {
+    size: 'medium',
+    placeholder: 'you@example.com',
+    hint: 'Used to send account updates.',
+  },
+  decorators: [
+    Story => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Hint text sits under the field and is linked to it with aria-describedby.',
+      },
+    },
+  },
+};
+
+export const Invalid: Story = {
+  args: {
+    size: 'medium',
+    defaultValue: 'not-an-email',
+    hint: 'Used to send account updates.',
+    error: 'Enter a valid email address.',
+  },
+  decorators: [
+    Story => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An error replaces the hint, marks the field invalid and is linked to it. Callers that set aria-invalid themselves get the same invalid styling.',
+      },
+    },
+  },
+};
+
+export const WithAdornments: Story = {
+  args: {
+    size: 'medium',
+    placeholder: 'Search transactions',
+    leadingAdornment: <SvgSearchAlternate width={16} height={16} />,
+    trailingAdornment: <SvgInformationCircle width={16} height={16} />,
+  },
+  decorators: [
+    Story => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Leading and trailing adornments sit inside the field. With adornments, the field fills the width of its container.',
+      },
+    },
+  },
+};
+
+export const WithPrefix: Story = {
+  args: {
+    size: 'medium',
+    defaultValue: '(415) 555-0132',
+    hint: 'Choose a country code before entering a number.',
+    leadingAdornment: (
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 2,
+          paddingRight: 8,
+          borderRight: '1px solid ' + theme.inputBorder,
+          color: theme.formInputText,
+        }}
+      >
+        US +1
+        <SvgCheveronDown width={16} height={16} />
+      </View>
+    ),
+  },
+  decorators: [
+    Story => (
+      <View style={{ width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+};
+
+export const BigInputWrapper: Story = {
+  render: () => <BigInput placeholder="Search transactions" />,
+  decorators: [
+    Story => (
+      <View style={{ width: 260 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'BigInput is Input at the Extra large size. Existing callers keep working, and an explicit size still wins.',
+      },
+    },
+  },
+};
+
+export const ResponsiveInputWrapper: Story = {
+  render: () => <ResponsiveInput placeholder="Server URL" />,
+  decorators: [
+    Story => (
+      <View style={{ width: 320 }}>
+        <Story />
+      </View>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'ResponsiveInput renders one Input: Medium on wide screens and Extra large below 512px.',
       },
     },
   },
