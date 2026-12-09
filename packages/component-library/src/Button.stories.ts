@@ -32,14 +32,16 @@ export const Primary: Story = {
         story: `
 Primary button variant uses the following theme CSS variables:
   - \`--color-buttonPrimaryText\`
-  - \`--color-buttonPrimaryTextHover\`
-  - \`--color-buttonPrimaryBackground\`
-  - \`--color-buttonPrimaryBackgroundHover\`
-  - \`--color-buttonPrimaryBorder\`
-  - \`--color-buttonPrimaryShadow\`
-  - \`--color-buttonPrimaryDisabledText\`
-  - \`--color-buttonPrimaryDisabledBackground\`
-  - \`--color-buttonPrimaryDisabledBorder\`
+  - \`--color-buttonPrimaryGradientHoverEnd\`
+  - \`--color-buttonPrimaryGradientEnd\`
+  - \`--color-buttonPrimaryGradientHoverStart\`
+  - \`--color-buttonPrimaryGradientHoverMiddle\`
+  - \`--color-buttonPrimaryGradientPressedStart\`
+  - \`--color-buttonPrimaryGradientPressedEnd\`
+  - \`--color-buttonPrimaryDisabledRestText\`
+  - \`--color-buttonPrimaryDisabledFillStart\`
+  - \`--color-buttonPrimaryDisabledFillEnd\`
+  - \`--color-buttonNormalContactShadow\`
 `,
       },
     },
@@ -58,16 +60,15 @@ export const Normal: Story = {
         story: `
 Normal button variant uses the following theme CSS variables:
   - \`--color-buttonNormalText\`
-  - \`--color-buttonNormalTextHover\`
-  - \`--color-buttonNormalBackground\`
+  - \`--color-buttonNormalRestBackground\`
+  - \`--color-border\`
   - \`--color-buttonNormalBackgroundHover\`
-  - \`--color-buttonNormalBorder\`
-  - \`--color-buttonNormalShadow\`
-  - \`--color-buttonNormalSelectedText\`
-  - \`--color-buttonNormalSelectedBackground\`
+  - \`--color-buttonNormalBorderHover\`
+  - \`--color-buttonNormalBackgroundPressed\`
+  - \`--color-buttonNormalBorderPressed\`
+  - \`--color-buttonNormalContactShadow\`
   - \`--color-buttonNormalDisabledText\`
-  - \`--color-buttonNormalDisabledBackground\`
-  - \`--color-buttonNormalDisabledBorder\`
+  - \`--color-buttonNormalDisabledFill\`
 `,
       },
     },
@@ -86,12 +87,64 @@ export const Bare: Story = {
         story: `
 Bare button variant uses the following theme CSS variables:
   - \`--color-buttonBareText\`
-  - \`--color-buttonBareTextHover\`
   - \`--color-buttonBareBackground\`
   - \`--color-buttonBareBackgroundHover\`
   - \`--color-buttonBareBackgroundActive\`
   - \`--color-buttonBareDisabledText\`
   - \`--color-buttonBareDisabledBackground\`
+`,
+      },
+    },
+  },
+};
+
+export const Ghost: Story = {
+  args: {
+    variant: 'ghost',
+    bounce: false,
+    children: 'Button Text',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: `
+Ghost button variant uses the following theme CSS variables:
+  - \`--color-buttonGhostText\`
+  - \`--color-buttonGhostTextHover\`
+  - \`--color-buttonGhostTextPressed\`
+  - \`--color-buttonGhostBackground\`
+  - \`--color-buttonGhostBackgroundHover\`
+  - \`--color-buttonGhostBackgroundPressed\`
+  - \`--color-buttonGhostDisabledText\`
+  - \`--color-buttonGhostDisabledBackground\`
+`,
+      },
+    },
+  },
+};
+
+export const Delete: Story = {
+  args: {
+    variant: 'delete',
+    bounce: false,
+    children: 'Button Text',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: `
+Delete button variant, for destructive actions, uses the following theme CSS variables:
+  - \`--color-buttonDangerText\`
+  - \`--color-buttonDangerGradientHoverEnd\`
+  - \`--color-buttonDangerGradientEnd\`
+  - \`--color-buttonDangerGradientHoverStart\`
+  - \`--color-buttonDangerGradientHoverMiddle\`
+  - \`--color-buttonDangerGradientPressedStart\`
+  - \`--color-buttonDangerGradientPressedEnd\`
+  - \`--color-buttonDangerDisabledText\`
+  - \`--color-buttonDangerDisabledFillStart\`
+  - \`--color-buttonDangerDisabledGradientEnd\`
+  - \`--color-buttonNormalContactShadow\`
 `,
       },
     },
