@@ -9,6 +9,7 @@ import {
 } from '@actual-app/components/icons/v2';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -90,14 +91,16 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
           style={{
-            padding: '0 16px',
-            ...(collapsed ? { margin: '12px 0' } : { marginTop: 16 }),
+            padding: `0 ${spacing.lg}px`,
+            ...(collapsed
+              ? { margin: `${spacing.md}px 0` }
+              : { marginTop: spacing.lg }),
           }}
         >
           <View
             style={{
               position: 'absolute',
-              left: 12,
+              left: spacing.md,
               top: 0,
             }}
           >
@@ -138,7 +141,7 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
           <View
             style={{
               position: 'absolute',
-              right: 12,
+              right: spacing.md,
               top: 0,
               flexDirection: 'row',
               alignItems: 'center',
@@ -270,14 +273,14 @@ export const BudgetSummary = memo(({ month }: BudgetSummaryProps) => {
               prevMonthName={prevMonthName}
               style={{
                 padding: '8px 0',
-                margin: '16px 16px 0',
+                margin: `${spacing.lg}px ${spacing.lg}px 0`,
                 borderTopWidth: 1,
                 borderBottomWidth: 1,
                 borderColor: theme.border,
                 color: theme.textSecondary,
               }}
             />
-            <View style={{ padding: 16 }}>
+            <View style={{ padding: spacing.lg }}>
               <ToBudget
                 prevMonthName={prevMonthName}
                 month={month}

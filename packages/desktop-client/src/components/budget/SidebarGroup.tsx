@@ -18,6 +18,7 @@ import type {
 } from '@actual-app/core/types/models';
 import { css, cx } from '@emotion/css';
 
+import { categoryNameIndent, groupToggleSlot } from '#components/budget/styles';
 import { NotesButton } from '#components/NotesButton';
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';
@@ -130,10 +131,10 @@ export function SidebarGroup({
       {!dragPreview && (
         <View
           style={{
-            width: 20,
-            height: 20,
-            marginLeft: 3,
-            marginRight: 4,
+            width: groupToggleSlot.size,
+            height: groupToggleSlot.size,
+            marginLeft: groupToggleSlot.inset,
+            marginRight: groupToggleSlot.gap,
             flexShrink: 0,
             alignItems: 'center',
             justifyContent: 'center',
@@ -257,7 +258,7 @@ export function SidebarGroup({
         onBlur={() => onEdit(null)}
         style={{ fontWeight: 600 }}
         inputProps={{
-          style: { marginLeft: 27 },
+          style: { marginLeft: categoryNameIndent },
           placeholder: temporary ? t('New group name') : '',
         }}
       />

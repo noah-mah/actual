@@ -11,7 +11,7 @@ import {
 import { Menu } from '@actual-app/components/menu';
 import { Popover } from '@actual-app/components/popover';
 import { theme } from '@actual-app/components/theme';
-import { radius } from '@actual-app/components/tokens';
+import { radius, spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
@@ -91,8 +91,8 @@ export const BudgetTotals = memo(function BudgetTotals({
           width: 200 + 100 * categoryExpandedState,
           color: theme.textSecondary,
           justifyContent: 'center',
-          paddingLeft: 8,
-          paddingRight: 8,
+          paddingLeft: spacing.sm,
+          paddingRight: spacing.sm,
           display: 'flex',
           flexDirection: 'row',
           alignItems: 'center',

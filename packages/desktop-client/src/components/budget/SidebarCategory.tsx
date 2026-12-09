@@ -8,12 +8,14 @@ import { SvgCheveronDown } from '@actual-app/components/icons/v1';
 import { SvgViewHide } from '@actual-app/components/icons/v2';
 import { TextOneLine } from '@actual-app/components/text-one-line';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import type {
   CategoryEntity,
   CategoryGroupEntity,
 } from '@actual-app/core/types/models';
 
+import { categoryNameIndent } from '#components/budget/styles';
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';
 import { useGlobalPref } from '#hooks/useGlobalPref';
@@ -107,7 +109,7 @@ export function SidebarCategory({
           height={14}
           style={{
             flexShrink: 0,
-            marginLeft: 6,
+            marginLeft: spacing.sm,
             color: theme.textTertiary,
           }}
         />
@@ -186,7 +188,10 @@ export function SidebarCategory({
           }
         }}
         onBlur={() => onEditName(null)}
-        style={{ paddingLeft: 27, ...(isLast && { borderBottomWidth: 0 }) }}
+        style={{
+          paddingLeft: categoryNameIndent,
+          ...(isLast && { borderBottomWidth: 0 }),
+        }}
         inputProps={{
           placeholder: temporary ? t('New category name') : '',
         }}

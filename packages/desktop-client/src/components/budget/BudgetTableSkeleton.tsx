@@ -8,7 +8,12 @@ import { View } from '@actual-app/components/view';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
-import { cardSurface, secondaryLabelStyle } from './styles';
+import {
+  budgetSidebarWidth,
+  cardSurface,
+  categoryNameIndent,
+  secondaryLabelStyle,
+} from './styles';
 import { useBudgetRowHeight } from './useBudgetRowDensity';
 
 // Widths cycle so the placeholder rows don't look stamped out.
@@ -30,9 +35,9 @@ const COLUMNS = [
 
 // The real page pads by 8px and the table by another 5px.
 const PAGE_INSET = spacing.sm + 5;
-// Category names indent past the group chevron: 3px inset, 20px slot, 4px gap,
-// plus the cell's 5px padding.
-const CATEGORY_INDENT = 32;
+// Category names indent past the group chevron, plus the table cell's 5px
+// padding.
+const CATEGORY_INDENT = categoryNameIndent + 5;
 
 // Shown in place of the budget page until its data has loaded. It draws the
 // table's card, header band and rows at the real widths and heights; the
@@ -41,7 +46,7 @@ export function BudgetTableSkeleton() {
   const { t } = useTranslation();
   const rowHeight = useBudgetRowHeight();
   const [categoryExpandedStatePref] = useGlobalPref('categoryExpandedState');
-  const sidebarWidth = 200 + 100 * (categoryExpandedStatePref ?? 0);
+  const sidebarWidth = budgetSidebarWidth(categoryExpandedStatePref ?? 0);
 
   return (
     <View

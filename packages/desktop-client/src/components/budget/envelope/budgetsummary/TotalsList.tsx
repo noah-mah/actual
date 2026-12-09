@@ -6,6 +6,7 @@ import { AlignedText } from '@actual-app/components/aligned-text';
 import { Block } from '@actual-app/components/block';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { Tooltip } from '@actual-app/components/tooltip';
 import { View } from '@actual-app/components/view';
 
@@ -55,7 +56,7 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
     <View
       style={{
         lineHeight: 1.5,
-        gap: 2,
+        gap: spacing.xxs,
         ...styles.smallText,
         ...style,
       }}
@@ -159,7 +160,7 @@ function TotalsRow({ label, children }: TotalsRowProps) {
       style={{
         flexDirection: 'row',
         justifyContent: 'space-between',
-        gap: 16,
+        gap: spacing.lg,
       }}
     >
       <Block style={{ color: theme.textSecondary }}>{label}</Block>

@@ -12,6 +12,7 @@ import { Popover } from '@actual-app/components/popover';
 import { styles } from '@actual-app/components/styles';
 import { Text } from '@actual-app/components/text';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
@@ -70,7 +71,7 @@ const EnvelopeSheetCell = <FieldName extends SheetFields<'envelope-budget'>>(
 
 const headerLabelStyle: CSSProperties = {
   flex: 1,
-  padding: '0 12px',
+  padding: `0 ${spacing.md}px`,
   textAlign: 'right',
 };
 

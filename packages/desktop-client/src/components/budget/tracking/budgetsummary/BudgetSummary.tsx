@@ -11,6 +11,7 @@ import {
 import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
 import { css } from '@emotion/css';
@@ -87,14 +88,16 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
         <View
           style={{
-            padding: '0 16px',
-            ...(collapsed ? { margin: '12px 0' } : { marginTop: 16 }),
+            padding: `0 ${spacing.lg}px`,
+            ...(collapsed
+              ? { margin: `${spacing.md}px 0` }
+              : { marginTop: spacing.lg }),
           }}
         >
           <View
             style={{
               position: 'absolute',
-              left: 12,
+              left: spacing.md,
               top: 0,
             }}
           >
@@ -132,7 +135,7 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
           <View
             style={{
               position: 'absolute',
-              right: 12,
+              right: spacing.md,
               top: 0,
               flexDirection: 'row',
               alignItems: 'center',
