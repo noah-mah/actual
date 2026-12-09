@@ -78,6 +78,44 @@ describe('deriveAccentCss', () => {
     );
   });
 
+  it('keeps shades a theme sets itself and derives them in dark themes', () => {
+    const derived = declarations(
+      deriveAccentCss(
+        'dark',
+        ':root { --color-accent: #0a7d5a; --color-checkboxToggleBackgroundSelected: #123456; }',
+      ),
+    );
+
+    expect(derived.checkboxToggleBackgroundSelected).toBeUndefined();
+    expect(derived.buttonPrimaryGradientPressedEnd).toBeDefined();
+  });
+
+  it.each(['#0a7d5a', '#d81b60', '#1565c0', '#f9a825'])(
+    'keeps Primary text readable on the gradient derived from %s',
+    accent => {
+      const derived = declarations(
+        deriveAccentCss('light', `:root { --color-accent: ${accent}; }`),
+      );
+      const text = deriveAccent(accent, {
+        surface: '#ffffff',
+        page: '#ffffff',
+        mobilePage: '#ffffff',
+      }).accentContrast;
+      // The middle of each gradient carries the label. Paper's own purple
+      // hover middle gives white text about 4:1, so hold derived shades to
+      // the 3:1 large-text floor.
+      for (const stop of [
+        'buttonPrimaryGradientEnd',
+        'buttonPrimaryGradientHoverMiddle',
+        'buttonPrimaryGradientPressedStart',
+      ]) {
+        expect(
+          wcagContrast(text, derived[stop] ?? accent),
+        ).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
   it('keeps the sidebar selection readable on the sidebar for any accent', () => {
     for (const accent of ['#0a7d5a', '#ffd84d', '#1a1a1a', '#d32f2f']) {
       const derived = declarations(

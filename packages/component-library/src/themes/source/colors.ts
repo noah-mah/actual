@@ -494,13 +494,16 @@ export const colors = {
     midnight: 'gray600',
   },
 
-  buttonPrimaryGradientEnd: { all: 'purple500' },
-  buttonPrimaryGradientHoverStart: { all: 'purple300' },
-  buttonPrimaryGradientHoverMiddle: { all: 'purple400' },
+  buttonPrimaryGradientEnd: { all: 'purple500', followsAccent: true },
+  buttonPrimaryGradientHoverStart: { all: 'purple300', followsAccent: true },
+  buttonPrimaryGradientHoverMiddle: { all: 'purple400', followsAccent: true },
   // The top of the Primary gradient at rest and the bottom on hover.
-  buttonPrimaryGradientHoverEnd: { all: { raw: '#8D30E6' } },
-  buttonPrimaryGradientPressedStart: { all: 'purple600' },
-  buttonPrimaryGradientPressedEnd: { all: 'purple800' },
+  buttonPrimaryGradientHoverEnd: {
+    all: { raw: '#8D30E6' },
+    followsAccent: true,
+  },
+  buttonPrimaryGradientPressedStart: { all: 'purple600', followsAccent: true },
+  buttonPrimaryGradientPressedEnd: { all: 'purple800', followsAccent: true },
   buttonPrimaryDisabledFillStart: {
     light: 'gray100',
     dark: 'navy700',
@@ -723,23 +726,28 @@ export const colors = {
     all: 'purple500',
     description:
       'Track of a toggle that is on, and the bottom of its gradient.',
+    followsAccent: true,
   },
   checkboxToggleBackgroundSelectedTop: {
     all: 'purple400',
     description:
       "Top of an on toggle's track gradient, and the bottom of its thumb dot.",
+    followsAccent: true,
   },
   checkboxToggleBorderSelected: {
     all: 'purple400',
     description: "Inner outline of an on toggle's track.",
+    followsAccent: true,
   },
   checkboxToggleHighlightSelected: {
     all: 'purple200',
     description: "Inner top highlight of an on toggle's track.",
+    followsAccent: true,
   },
   checkboxToggleIndicatorSelected: {
     all: 'purple600',
     description: 'Dot in the thumb of a toggle that is on, and its outline.',
+    followsAccent: true,
   },
   checkboxToggleThumb: {
     all: 'white',

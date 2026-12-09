@@ -1,11 +1,11 @@
 import React, { Children, forwardRef, isValidElement } from 'react';
-import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Button as ReactAriaButton } from 'react-aria-components';
 
 import { css, cx, keyframes } from '@emotion/css';
 
-import { focusRing, gradient, reducedMotion, styles } from './styles';
-import type { CSSProperties as StyleObject } from './styles';
+import { focusRing, gradientFill, reducedMotion, styles } from './styles';
+import type { CSSProperties } from './styles';
 import { theme } from './theme';
 import { componentSizeText, radius, spacing, tokens } from './tokens';
 import type { ComponentSize } from './tokens';
@@ -21,20 +21,12 @@ type ButtonVariant =
   | 'menuSelected';
 
 type VariantStyle = {
-  rest: StyleObject;
-  hovered?: StyleObject;
-  pressed?: StyleObject;
-  disabled: StyleObject;
+  rest: CSSProperties;
+  hovered?: CSSProperties;
+  pressed?: CSSProperties;
+  disabled: CSSProperties;
   focusRing: string;
 };
-
-function gradientFill(...stops: Array<string | [string, string]>) {
-  const first = stops[0];
-  return {
-    backgroundColor: Array.isArray(first) ? first[0] : first,
-    backgroundImage: gradient(...stops),
-  };
-}
 
 const contactShadow = `0 1px 2px ${theme.buttonNormalContactShadow}`;
 const menuPressedShadow = `inset 0 1px 3px ${theme.buttonNormalShadow}`;
@@ -234,7 +226,10 @@ const buttonSizes: Record<ComponentSize, ButtonSizeValues> = {
 // Paper only shows desktop sizes.
 const narrowTextSizes: ComponentSize[] = ['large', 'extra-large'];
 
-function getSizeStyles(size: ComponentSize, isIconOnly: boolean): StyleObject {
+function getSizeStyles(
+  size: ComponentSize,
+  isIconOnly: boolean,
+): CSSProperties {
   const { height, paddingX, fontSize, lineHeight, borderRadius } =
     buttonSizes[size];
   const narrowText = narrowTextSizes.includes(size)
@@ -258,7 +253,7 @@ function getSizeStyles(size: ComponentSize, isIconOnly: boolean): StyleObject {
   };
 }
 
-function getUnsizedStyles(variant: ButtonVariant): StyleObject {
+function getUnsizedStyles(variant: ButtonVariant): CSSProperties {
   switch (variant) {
     case 'bare':
       return { padding: 5, borderRadius: radius.sm };

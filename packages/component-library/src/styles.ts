@@ -41,6 +41,15 @@ export function gradient(...stops: Array<string | [string, string]>) {
   return `linear-gradient(in oklab 180deg, ${list})`;
 }
 
+// A gradient fill with its first stop as the solid fallback color.
+export function gradientFill(...stops: Array<string | [string, string]>) {
+  const first = stops[0];
+  return {
+    backgroundColor: Array.isArray(first) ? first[0] : first,
+    backgroundImage: gradient(...stops),
+  };
+}
+
 // The redesigned keyboard focus ring: 2 px with a 2 px gap.
 export function focusRing(color: string) {
   return { outline: `2px solid ${color}`, outlineOffset: 2 };

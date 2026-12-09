@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 
 import { Button } from '#Button';
-import { gradient } from '#styles';
+import { gradientFill } from '#styles';
 import type { CSSProperties } from '#styles';
 import { theme } from '#theme';
 import { radius } from '#tokens';
@@ -36,8 +36,7 @@ export function ModeButton({
           borderColor: theme.border,
           color: theme.accentSubtleText,
           '&[data-hovered]': {
-            backgroundColor: theme.buttonModeHoverGradientStart,
-            backgroundImage: gradient(
+            ...gradientFill(
               theme.buttonModeHoverGradientStart,
               theme.buttonModeHoverGradientEnd,
             ),

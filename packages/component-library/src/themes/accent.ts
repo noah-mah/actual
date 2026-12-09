@@ -25,21 +25,11 @@ const toRgb = converter('rgb');
 const paletteColors: Record<string, string> = palette;
 const definitions: Record<string, TokenDefinition> = colors;
 
-// Tokens drawn from the purple palette that should follow a custom accent:
-// the Primary button gradient and the switched-on Toggle.
-const accentShadeTokens = [
-  'buttonPrimaryGradientEnd',
-  'buttonPrimaryGradientHoverStart',
-  'buttonPrimaryGradientHoverMiddle',
-  'buttonPrimaryGradientHoverEnd',
-  'buttonPrimaryGradientPressedStart',
-  'buttonPrimaryGradientPressedEnd',
-  'checkboxToggleBackgroundSelected',
-  'checkboxToggleBackgroundSelectedTop',
-  'checkboxToggleBorderSelected',
-  'checkboxToggleHighlightSelected',
-  'checkboxToggleIndicatorSelected',
-];
+// Shades of the default accent, such as the Primary button gradient and the
+// switched-on Toggle, which follow a custom accent.
+const accentShadeTokens = Object.entries(definitions)
+  .filter(([, definition]) => definition.followsAccent === true)
+  .map(([name]) => name);
 
 function accentTextOnTokens(theme: ThemeName) {
   return Object.entries(definitions).flatMap(([name, definition]) => {
