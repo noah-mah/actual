@@ -1,7 +1,7 @@
 import { keyframes } from '@emotion/css';
 
 import { theme } from './theme';
-import { tokens } from './tokens';
+import { radius, tokens } from './tokens';
 
 // oxlint-disable-next-line typescript/no-explicit-any
 export type CSSProperties = Record<string, any>;
@@ -11,6 +11,16 @@ const MOBILE_MIN_HEIGHT = 40;
 const shadowLarge = {
   // oxlint-disable-next-line actual/no-color-literals
   boxShadow: '0 15px 30px 0 rgba(0,0,0,0.11), 0 5px 15px 0 rgba(0,0,0,0.08)',
+};
+
+// Shared shadow for floating surfaces (Popover, Tooltip). Paper draws it
+// with --color-button-normal-contact-shadow, which card 03 (Button) adds to
+// the theme.
+// TODO(design-refresh 03): switch to theme.buttonNormalContactShadow.
+const overlayShadowColor = `color-mix(in srgb, ${theme.buttonNormalShadow} 25%, transparent)`;
+
+const shadowOverlay = {
+  boxShadow: `0 1px 1px ${overlayShadowColor}, 0 4px 8px ${overlayShadowColor}`,
 };
 
 const shadowSheet = {
@@ -97,6 +107,7 @@ export const styles: CSSProperties = {
     boxShadow: '0 2px 4px 0 rgba(0,0,0,0.1)',
   },
   shadowLarge,
+  shadowOverlay,
   shadowSheet,
   tnum: {
     // tnum: Tabular numbers
@@ -153,11 +164,13 @@ export const styles: CSSProperties = {
     whiteSpace: 'nowrap',
     border: 0,
   },
+  // Compact tooltip surface. Callers spread it into Tooltip and Popover
+  // styles, so it carries the redesigned look to them unchanged.
   tooltip: {
-    padding: 5,
-    ...shadowLarge,
-    borderWidth: 2,
-    borderRadius: 4,
+    padding: `6px 10px`,
+    ...shadowOverlay,
+    borderWidth: 1,
+    borderRadius: radius.buttonSm,
     borderStyle: 'solid',
     borderColor: theme.tooltipBorder,
     backgroundColor: theme.tooltipBackground,
