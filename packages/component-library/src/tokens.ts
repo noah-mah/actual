@@ -159,6 +159,36 @@ export const componentSizeControl: Record<
   },
 };
 
+type InputSizeControlValues = {
+  // A minimum, so a field can still grow with its content.
+  minHeight: number;
+  paddingX: number;
+  borderRadius: number;
+};
+
+// Input's own sizes. Unlike Button, a field keeps the same height at
+// every width; ResponsiveInput picks a different size per layout instead.
+// Every size uses the 14/20 form-input text.
+export const inputSizeControl: Record<ComponentSize, InputSizeControlValues> = {
+  small: { minHeight: 32, paddingX: spacing.md, borderRadius: radius.buttonSm },
+  medium: {
+    minHeight: 36,
+    paddingX: spacing.md,
+    borderRadius: radius.buttonMd,
+  },
+  large: { minHeight: 40, paddingX: spacing.md, borderRadius: radius.buttonMd },
+  'extra-large': {
+    minHeight: 44,
+    paddingX: spacing.md,
+    borderRadius: radius.buttonMd,
+  },
+};
+
+export const inputSizeText: ComponentSizeTextValues = {
+  fontSize: 14,
+  lineHeight: '20px',
+};
+
 type ResponsiveStyleObject = Record<string, unknown>;
 
 // Flattens a per-breakpoint-group value table into a single emotion style
