@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 
 import { css } from '@emotion/css';
 
-import { focusRing, gradient, reducedMotion } from './styles';
+import { focusRing, gradient, gradientFill, reducedMotion } from './styles';
 import { theme } from './theme';
 import { radius } from './tokens';
 import { View } from './View';
@@ -106,8 +106,7 @@ export const Toggle = ({
             width: thumb,
             height: thumb,
             borderRadius: radius.pill,
-            backgroundColor: theme.checkboxToggleThumb,
-            backgroundImage: gradient(
+            ...gradientFill(
               [theme.checkboxToggleThumb, '43%'],
               theme.checkboxToggleThumbShade,
             ),

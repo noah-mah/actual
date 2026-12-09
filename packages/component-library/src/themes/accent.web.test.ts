@@ -109,9 +109,8 @@ describe('deriveAccentCss', () => {
         'buttonPrimaryGradientHoverMiddle',
         'buttonPrimaryGradientPressedStart',
       ]) {
-        expect(
-          wcagContrast(text, derived[stop] ?? accent),
-        ).toBeGreaterThanOrEqual(3);
+        expect(derived[stop]).toBeDefined();
+        expect(wcagContrast(text, derived[stop])).toBeGreaterThanOrEqual(3);
       }
     },
   );
