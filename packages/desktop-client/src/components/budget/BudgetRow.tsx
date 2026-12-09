@@ -32,7 +32,7 @@ export function budgetMonthBackground(month: string) {
 export const budgetRowFieldBackground = `var(${FIELD_VARIABLE}, transparent)`;
 
 type BudgetRowProps = ComponentProps<typeof Row> & {
-  // Category rows tint on hover and show keyboard focus; group rows don't.
+  // Category rows tint on hover; group rows don't.
   interactive?: boolean;
   selected?: boolean;
 };
@@ -54,13 +54,18 @@ export function BudgetRow({
             [TINT_VARIABLE]: theme.tableRowBackgroundHover,
             [FIELD_VARIABLE]: theme.inputBackground,
           },
-          // An inset ring, so focusing a control in the row never shifts it.
-          // Text inputs match :focus-visible even when clicked, and editing
-          // already shows the selected tint and the Input's own focus ring.
-          '&:has(:focus-visible:not(input))': {
-            boxShadow: `inset 0 0 0 2px ${theme.accentSubtleText}`,
-          },
         }),
+        // An inset ring, so focusing a control in the row never shifts it.
+        // Text inputs match :focus-visible even when clicked, and editing
+        // already shows the selected tint and the Input's own focus ring.
+        '&:has(:focus-visible:not(input))::after': {
+          content: '""',
+          position: 'absolute',
+          inset: 0,
+          zIndex: 1,
+          pointerEvents: 'none',
+          boxShadow: `inset 0 0 0 2px ${theme.accentSubtleText}`,
+        },
         ...(selected && {
           [TINT_VARIABLE]: theme.tableRowBackgroundHighlight,
           '&:hover': {

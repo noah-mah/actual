@@ -9,6 +9,7 @@ import { SvgArrowThinRight } from '@actual-app/components/icons/v1';
 import { Pill } from '@actual-app/components/pill';
 import type { PillVariant } from '@actual-app/components/pill';
 import { theme } from '@actual-app/components/theme';
+import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import { css } from '@emotion/css';
 
@@ -26,9 +27,9 @@ import type { Binding } from '#spreadsheet';
 import { GoalProgressRing } from './GoalProgressRing';
 import { GoalStatus } from './GoalStatus';
 import {
+  balanceStatusStyle,
   getBalanceStatus,
   getGoalRingProgress,
-  makeBalanceAmountStyle,
 } from './util';
 
 type CarryoverIndicatorProps = {
@@ -147,48 +148,8 @@ export function BalanceWithCarryover({
   // card is underfunded. An overspent one shows as overspent instead.
   const isPaymentUnderfunded = !!paymentStatus && paymentStatus.underfunded > 0;
 
-  const getBalanceAmountStyle = (balanceValue: number) =>
-    isPaymentUnderfunded && balanceValue >= 0
-      ? { color: theme.templateNumberUnderFunded }
-      : makeBalanceAmountStyle(
-          balanceValue,
-          canShowGoal ? goalValue : null,
-          getHave(balanceValue),
-          decimalPlaces,
-        );
-
-  // Overspent and underfunded balances read as a status, so they sit in a
-  // pill; other balances stay plain text.
-  const getPillVariant = (balanceValue: number): PillVariant | null => {
-    const status = getBalanceStatus(
-      balanceValue,
-      canShowGoal ? goalValue : null,
-      getHave(balanceValue),
-      decimalPlaces,
-    );
-    if (status === 'overspent') {
-      return 'error';
-    }
-    if (status === 'underfunded' || isPaymentUnderfunded) {
-      return 'warning';
-    }
-    return null;
-  };
-
   const paymentStatusDescription =
     useCreditCardPaymentStatusDescription(categoryId);
-
-  const getDefaultClassName = (balanceValue: number) =>
-    css({
-      ...getBalanceAmountStyle(balanceValue),
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      textAlign: 'right',
-      ...(!isDisabled && {
-        cursor: 'pointer',
-        ':hover': { textDecoration: 'underline' },
-      }),
-    });
 
   return (
     <CellValue binding={balance} type="financial" {...props}>
@@ -196,13 +157,38 @@ export function BalanceWithCarryover({
         const ringProgress = getRingProgress(balanceValue);
         // Income shows what was received rather than a balance, so it stays
         // plain text.
-        const pillVariant =
-          children || isIncome ? null : getPillVariant(balanceValue);
+        const status =
+          isPaymentUnderfunded && balanceValue >= 0
+            ? 'underfunded'
+            : getBalanceStatus(
+                balanceValue,
+                canShowGoal ? goalValue : null,
+                getHave(balanceValue),
+                decimalPlaces,
+              );
+        const amountStyle = balanceStatusStyle[status];
+        let pillVariant: PillVariant | undefined;
+        if (!children && !isIncome) {
+          if (status === 'overspent') pillVariant = 'error';
+          else if (status === 'underfunded') pillVariant = 'warning';
+        }
+        const className = css({
+          color: pillVariant ? 'inherit' : amountStyle.color,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          textAlign: 'right',
+          ...(!isDisabled && {
+            cursor: 'pointer',
+            ':hover': { textDecoration: 'underline' },
+          }),
+        });
         const ring = ringProgress != null && (
           <GoalProgressRing
             progress={ringProgress}
             size={pillVariant ? 12 : undefined}
-            style={pillVariant ? undefined : { order: -1, marginRight: 4 }}
+            style={
+              pillVariant ? undefined : { order: -1, marginRight: spacing.xs }
+            }
           />
         );
         return (
@@ -225,7 +211,7 @@ export function BalanceWithCarryover({
                     type,
                     name,
                     value: balanceValue,
-                    className: getDefaultClassName(balanceValue),
+                    className,
                   },
                   ringProgress,
                 )
@@ -235,10 +221,7 @@ export function BalanceWithCarryover({
                     type={type}
                     name={name}
                     value={balanceValue}
-                    className={css([
-                      getDefaultClassName(balanceValue),
-                      { color: 'inherit' },
-                    ])}
+                    className={className}
                   />
                 </Pill>
               ) : (
@@ -246,16 +229,14 @@ export function BalanceWithCarryover({
                   type={type}
                   name={name}
                   value={balanceValue}
-                  className={getDefaultClassName(balanceValue)}
+                  className={className}
                 />
               )}
             </View>
             {!children && !pillVariant && ring}
 
             {carryoverValue && (
-              <CarryoverIndicatorComponent
-                style={getBalanceAmountStyle(balanceValue)}
-              />
+              <CarryoverIndicatorComponent style={amountStyle} />
             )}
             {shouldInlineGoalStatus && canShowGoal && goalValue != null && (
               <>

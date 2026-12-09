@@ -174,7 +174,7 @@ export function getBalanceStatus(
     : 'funded';
 }
 
-const balanceStatusStyle: Record<BalanceStatus, CSSProperties> = {
+export const balanceStatusStyle: Record<BalanceStatus, CSSProperties> = {
   overspent: { color: theme.budgetNumberNegative },
   underfunded: { color: theme.templateNumberUnderFunded },
   funded: { color: theme.templateNumberFunded },

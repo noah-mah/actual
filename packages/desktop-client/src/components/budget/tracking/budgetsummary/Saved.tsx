@@ -44,13 +44,11 @@ export function Saved({ projected, style }: SavedProps) {
       }}
     >
       {projected ? (
-        <Text style={{ color: theme.textSecondary }}>
+        <Text>
           <Trans>Projected savings:</Trans>
         </Text>
       ) : (
-        <View style={{ color: theme.textSecondary }}>
-          {isNegative ? t('Overspent:') : t('Saved:')}
-        </View>
+        <View>{isNegative ? t('Overspent:') : t('Saved:')}</View>
       )}
 
       <Tooltip

@@ -17,7 +17,12 @@ import { View } from '@actual-app/components/view';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 
 import { RenderMonths } from './RenderMonths';
-import { cardBorder, cardShadow, secondaryLabelStyle } from './styles';
+import {
+  budgetSidebarWidth,
+  cardBorder,
+  cardShadow,
+  secondaryLabelStyle,
+} from './styles';
 import { useBudgetRowDensity } from './useBudgetRowDensity';
 import { getScrollbarWidth } from './util';
 
@@ -88,7 +93,7 @@ export const BudgetTotals = memo(function BudgetTotals({
     >
       <View
         style={{
-          width: 200 + 100 * categoryExpandedState,
+          width: budgetSidebarWidth(categoryExpandedState),
           color: theme.textSecondary,
           justifyContent: 'center',
           paddingLeft: spacing.sm,

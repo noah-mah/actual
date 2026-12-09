@@ -1,9 +1,8 @@
 import React from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Trans } from 'react-i18next';
 
 import { AlignedText } from '@actual-app/components/aligned-text';
-import { Block } from '@actual-app/components/block';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
 import { spacing } from '@actual-app/components/tokens';
@@ -15,6 +14,8 @@ import { CellValueText } from '#components/spreadsheet/CellValue';
 import { useFormat } from '#hooks/useFormat';
 import type { FormatType } from '#hooks/useFormat';
 import { envelopeBudget } from '#spreadsheet/bindings';
+
+import { TotalsRow } from './TotalsRow';
 
 /**
  * Creates a formatter that displays values with explicit +/- signs.
@@ -47,6 +48,8 @@ type TotalsListProps = {
   prevMonthName: string;
   style?: CSSProperties;
 };
+
+const valueStyle = { fontWeight: 600, color: theme.text };
 
 export function TotalsList({ prevMonthName, style }: TotalsListProps) {
   const format = useFormat();
@@ -141,30 +144,6 @@ export function TotalsList({ prevMonthName, style }: TotalsListProps) {
           )}
         </EnvelopeCellValue>
       </TotalsRow>
-    </View>
-  );
-}
-
-const valueStyle = { fontWeight: 600, color: theme.text };
-
-type TotalsRowProps = {
-  label: ReactNode;
-  children: ReactNode;
-};
-
-// One label and value pair, with the label in secondary text and the value
-// aligned to the right edge.
-function TotalsRow({ label, children }: TotalsRowProps) {
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        gap: spacing.lg,
-      }}
-    >
-      <Block style={{ color: theme.textSecondary }}>{label}</Block>
-      {children}
     </View>
   );
 }

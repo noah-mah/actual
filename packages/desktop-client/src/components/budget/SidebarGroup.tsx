@@ -18,7 +18,11 @@ import type {
 } from '@actual-app/core/types/models';
 import { css, cx } from '@emotion/css';
 
-import { categoryNameIndent, groupToggleSlot } from '#components/budget/styles';
+import {
+  budgetSidebarWidth,
+  categoryNameIndent,
+  groupToggleSlot,
+} from '#components/budget/styles';
 import { NotesButton } from '#components/NotesButton';
 import { InputCell } from '#components/table';
 import { useContextMenu } from '#hooks/useContextMenu';
@@ -214,7 +218,7 @@ export function SidebarGroup({
       innerRef={innerRef}
       style={{
         ...style,
-        width: 200 + 100 * categoryExpandedState,
+        width: budgetSidebarWidth(categoryExpandedState),
         backgroundColor: theme.budgetCurrentMonth,
         overflow: 'hidden',
         '& .hover-visible': {

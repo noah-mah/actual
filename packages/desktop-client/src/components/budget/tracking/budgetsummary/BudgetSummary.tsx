@@ -1,24 +1,14 @@
 // @ts-strict-ignore
-import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@actual-app/components/button';
-import { SvgDotsHorizontalTriple } from '@actual-app/components/icons/v1';
-import {
-  SvgArrowButtonDown1,
-  SvgArrowButtonUp1,
-} from '@actual-app/components/icons/v2';
-import { Popover } from '@actual-app/components/popover';
 import { SpaceBetween } from '@actual-app/components/space-between';
 import { theme } from '@actual-app/components/theme';
-import { spacing } from '@actual-app/components/tokens';
 import { View } from '@actual-app/components/view';
 import * as monthUtils from '@actual-app/core/shared/months';
-import { css } from '@emotion/css';
 
+import { BudgetSummaryHeader } from '#components/budget/BudgetSummaryHeader';
 import { cardSurface } from '#components/budget/styles';
 import { useTrackingBudget } from '#components/budget/tracking/TrackingBudgetContext';
-import { NotesButton } from '#components/NotesButton';
 import { useLocale } from '#hooks/useLocale';
 import { SheetNameProvider } from '#hooks/useSheetName';
 import { useUndo } from '#hooks/useUndo';
@@ -41,21 +31,7 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
     onToggleSummaryCollapse,
   } = useTrackingBudget();
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const triggerRef = useRef(null);
   const { showUndoNotification } = useUndo();
-
-  function onMenuOpen() {
-    setMenuOpen(true);
-  }
-
-  function onMenuClose() {
-    setMenuOpen(false);
-  }
-
-  const ExpandOrCollapseIcon = collapsed
-    ? SvgArrowButtonDown1
-    : SvgArrowButtonUp1;
 
   const displayMonth = monthUtils.format(month, "MMMM ''yy", locale);
 
@@ -86,154 +62,74 @@ export function BudgetSummary({ month }: BudgetSummaryProps) {
       }}
     >
       <SheetNameProvider name={monthUtils.sheetForMonth(month)}>
-        <View
-          style={{
-            padding: `0 ${spacing.lg}px`,
-            ...(collapsed
-              ? { margin: `${spacing.md}px 0` }
-              : { marginTop: spacing.lg }),
-          }}
+        <BudgetSummaryHeader
+          month={month}
+          collapsed={collapsed}
+          onToggleSummaryCollapse={onToggleSummaryCollapse}
         >
-          <View
-            style={{
-              position: 'absolute',
-              left: spacing.md,
-              top: 0,
-            }}
-          >
-            <Button
-              variant="bare"
-              size="small"
-              aria-label={
-                collapsed
-                  ? t('Expand month summary')
-                  : t('Collapse month summary')
-              }
-              className="hover-visible"
-              onPress={onToggleSummaryCollapse}
-            >
-              <ExpandOrCollapseIcon
-                width={16}
-                height={16}
-                style={{ color: theme.textSecondary }}
-              />
-            </Button>
-          </View>
-
-          <div
-            className={css({
-              textAlign: 'center',
-              marginTop: 3,
-              fontSize: 16,
-              fontWeight: 600,
-              textDecorationSkip: 'ink',
-            })}
-          >
-            {monthUtils.format(month, 'MMMM', locale)}
-          </div>
-
-          <View
-            style={{
-              position: 'absolute',
-              right: spacing.md,
-              top: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            <View>
-              <NotesButton
-                id={`budget-${month}`}
-                width={15}
-                height={15}
-                tooltipPosition="bottom right"
-                defaultColor={theme.pageTextLight}
-              />
-            </View>
-            <View style={{ userSelect: 'none' }}>
-              <Button
-                ref={triggerRef}
-                variant="bare"
-                size="small"
-                aria-label={t('Menu')}
-                onPress={onMenuOpen}
-              >
-                <SvgDotsHorizontalTriple
-                  width={16}
-                  height={16}
-                  style={{ color: theme.textSecondary }}
-                />
-              </Button>
-
-              <Popover
-                triggerRef={triggerRef}
-                isOpen={menuOpen}
-                onOpenChange={onMenuClose}
-              >
-                <BudgetMonthMenu
-                  onCopyLastMonthBudget={() => {
-                    onBudgetAction(month, 'copy-last');
-                    onMenuClose();
-                    showUndoNotification({
-                      message: t(
-                        "{{displayMonth}} budgets have all been set to last month's budgeted amounts.",
-                        { displayMonth },
-                      ),
-                    });
-                  }}
-                  onSetBudgetsToZero={() => {
-                    onBudgetAction(month, 'set-zero');
-                    onMenuClose();
-                    showUndoNotification({
-                      message: t(
-                        '{{displayMonth}} budgets have all been set to zero.',
-                        { displayMonth },
-                      ),
-                    });
-                  }}
-                  onSetMonthsAverage={numberOfMonths => {
-                    onBudgetAction(month, `set-${numberOfMonths}-avg`);
-                    onMenuClose();
-                    showUndoNotification({
-                      message:
-                        numberOfMonths === 12
-                          ? t(
-                              `${displayMonth} budgets have all been set to yearly average.`,
-                            )
-                          : t(
-                              `${displayMonth} budgets have all been set to ${numberOfMonths} month average.`,
-                            ),
-                    });
-                  }}
-                  onCheckTemplates={() => {
-                    onBudgetAction(month, 'check-templates');
-                    onMenuClose();
-                  }}
-                  onApplyBudgetTemplates={() => {
-                    onBudgetAction(month, 'apply-goal-template');
-                    onMenuClose();
-                    showUndoNotification({
-                      message: t(
-                        '{{displayMonth}} budget templates have been applied.',
-                        { displayMonth },
-                      ),
-                    });
-                  }}
-                  onOverwriteWithBudgetTemplates={() => {
-                    onBudgetAction(month, 'overwrite-goal-template');
-                    onMenuClose();
-                    showUndoNotification({
-                      message: t(
-                        '{{displayMonth}} budget templates have been overwritten.',
-                        { displayMonth },
-                      ),
-                    });
-                  }}
-                />
-              </Popover>
-            </View>
-          </View>
-        </View>
+          {onMenuClose => (
+            <BudgetMonthMenu
+              onCopyLastMonthBudget={() => {
+                onBudgetAction(month, 'copy-last');
+                onMenuClose();
+                showUndoNotification({
+                  message: t(
+                    "{{displayMonth}} budgets have all been set to last month's budgeted amounts.",
+                    { displayMonth },
+                  ),
+                });
+              }}
+              onSetBudgetsToZero={() => {
+                onBudgetAction(month, 'set-zero');
+                onMenuClose();
+                showUndoNotification({
+                  message: t(
+                    '{{displayMonth}} budgets have all been set to zero.',
+                    { displayMonth },
+                  ),
+                });
+              }}
+              onSetMonthsAverage={numberOfMonths => {
+                onBudgetAction(month, `set-${numberOfMonths}-avg`);
+                onMenuClose();
+                showUndoNotification({
+                  message:
+                    numberOfMonths === 12
+                      ? t(
+                          `${displayMonth} budgets have all been set to yearly average.`,
+                        )
+                      : t(
+                          `${displayMonth} budgets have all been set to ${numberOfMonths} month average.`,
+                        ),
+                });
+              }}
+              onCheckTemplates={() => {
+                onBudgetAction(month, 'check-templates');
+                onMenuClose();
+              }}
+              onApplyBudgetTemplates={() => {
+                onBudgetAction(month, 'apply-goal-template');
+                onMenuClose();
+                showUndoNotification({
+                  message: t(
+                    '{{displayMonth}} budget templates have been applied.',
+                    { displayMonth },
+                  ),
+                });
+              }}
+              onOverwriteWithBudgetTemplates={() => {
+                onBudgetAction(month, 'overwrite-goal-template');
+                onMenuClose();
+                showUndoNotification({
+                  message: t(
+                    '{{displayMonth}} budget templates have been overwritten.',
+                    { displayMonth },
+                  ),
+                });
+              }}
+            />
+          )}
+        </BudgetSummaryHeader>
 
         {!collapsed && (
           <SpaceBetween

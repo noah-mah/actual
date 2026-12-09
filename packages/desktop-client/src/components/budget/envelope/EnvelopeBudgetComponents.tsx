@@ -87,8 +87,8 @@ export const BudgetTotalsMonth = memo(function BudgetTotalsMonth() {
         flex: 1,
         flexDirection: 'row',
         marginRight: styles.monthRightPadding,
-        paddingTop: 8,
-        paddingBottom: 8,
+        paddingTop: spacing.sm,
+        paddingBottom: spacing.sm,
       }}
     >
       <View style={headerLabelStyle}>

@@ -18,6 +18,7 @@ import { useLocalPref } from '#hooks/useLocalPref';
 
 import { BudgetCategories } from './BudgetCategories';
 import { BudgetSummaries } from './BudgetSummaries';
+import { BudgetTableSkeleton } from './BudgetTableSkeleton';
 import { BudgetTotals } from './BudgetTotals';
 import { MonthsProvider } from './MonthsContext';
 import type { MonthBounds } from './MonthsContext';
@@ -29,6 +30,7 @@ import {
 } from './util';
 
 type BudgetTableProps = {
+  loading: boolean;
   type: string;
   prewarmStartMonth: string;
   startMonth: string;
@@ -60,6 +62,7 @@ type BudgetTableProps = {
 
 export function BudgetTable(props: BudgetTableProps) {
   const {
+    loading,
     type,
     prewarmStartMonth,
     startMonth,
@@ -93,6 +96,9 @@ export function BudgetTable(props: BudgetTableProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
+    if (loading) {
+      return;
+    }
     const savedScrollPosition = sessionStorage.getItem(
       'budget-scroll-position',
     );
@@ -100,7 +106,7 @@ export function BudgetTable(props: BudgetTableProps) {
       scrollContainerRef.current.scrollTop = Number(savedScrollPosition);
       sessionStorage.removeItem('budget-scroll-position');
     }
-  }, []);
+  }, [loading]);
 
   const onEditMonth = (id: string, month: string) => {
     setEditing(id ? { id, cell: month } : null);
@@ -280,7 +286,7 @@ export function BudgetTable(props: BudgetTableProps) {
           monthBounds={monthBounds}
           type={type}
         >
-          <BudgetSummaries />
+          {!loading && <BudgetSummaries />}
         </MonthsProvider>
       </View>
 
@@ -312,24 +318,28 @@ export function BudgetTable(props: BudgetTableProps) {
             }}
             onKeyDown={onKeyDown}
           >
-            <SchedulesProvider query={schedulesQuery}>
-              <BudgetCategories
-                categoryGroups={categoryGroups}
-                editingCell={editing}
-                onEditMonth={onEditMonth}
-                onEditName={onEditName}
-                onSaveCategory={onSaveCategory}
-                onSaveGroup={onSaveGroup}
-                onDeleteCategory={onDeleteCategory}
-                onDeleteGroup={onDeleteGroup}
-                onReorderCategory={_onReorderCategory}
-                onReorderGroup={_onReorderGroup}
-                onBudgetAction={onBudgetAction}
-                onShowActivity={_onShowActivity}
-                onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
-                onSortCategories={onSortCategories}
-              />
-            </SchedulesProvider>
+            {loading ? (
+              <BudgetTableSkeleton />
+            ) : (
+              <SchedulesProvider query={schedulesQuery}>
+                <BudgetCategories
+                  categoryGroups={categoryGroups}
+                  editingCell={editing}
+                  onEditMonth={onEditMonth}
+                  onEditName={onEditName}
+                  onSaveCategory={onSaveCategory}
+                  onSaveGroup={onSaveGroup}
+                  onDeleteCategory={onDeleteCategory}
+                  onDeleteGroup={onDeleteGroup}
+                  onReorderCategory={_onReorderCategory}
+                  onReorderGroup={_onReorderGroup}
+                  onBudgetAction={onBudgetAction}
+                  onShowActivity={_onShowActivity}
+                  onApplyBudgetTemplatesInGroup={onApplyBudgetTemplatesInGroup}
+                  onSortCategories={onSortCategories}
+                />
+              </SchedulesProvider>
+            )}
           </View>
         </View>
       </MonthsProvider>

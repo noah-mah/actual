@@ -32,7 +32,7 @@ export const Block: Story = {
 
 export const TableRows: Story = {
   render: () => (
-    <View style={{ width: 360, gap: 14 }}>
+    <View style={{ width: 360, gap: 16 }}>
       {[120, 96, 72, 108].map(width => (
         <View
           key={width}
