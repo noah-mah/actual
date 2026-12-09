@@ -162,6 +162,9 @@ export const contrastPairs: ContrastPair[] = [
   text('formInputText', 'formInputBackground'),
   text('formLabelText', 'tableBackground'),
   secondary('formInputTextPlaceholder', 'formInputBackground'),
+  text('formInputText', 'inputBackground'),
+  text('formInputText', 'inputBackgroundInvalid'),
+  secondary('inputTextPlaceholder', 'inputBackground'),
 
   text('pillText', 'pillBackground'),
   text('pillTextSelected', 'pillBackgroundSelected'),

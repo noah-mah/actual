@@ -6,29 +6,37 @@ This page lists every CSS variable a [custom theme](./custom-themes.md) can set,
 
 Start with these. Many of the variables further down follow them, so a theme can set a few of these and leave the rest alone.
 
-| Variable                     | Used For                                                                                 | Light     | Dark      | Midnight  |
-| ---------------------------- | ---------------------------------------------------------------------------------------- | --------- | --------- | --------- |
-| `--color-accent`             | The one color a theme sets to restyle primary buttons, links, focus rings and selection. | `#8719e0` | `#9446ed` | `#9446ed` |
-| `--color-accentContrast`     | Text and icons on an accent fill.                                                        | `#ffffff` | `#ffffff` | `#ffffff` |
-| `--color-accentHover`        | Hovered and pressed accent fill.                                                         | `#7300c3` | `#822fd8` | `#822fd8` |
-| `--color-accentText`         | The accent as text or an icon on the page and on tables.                                 | `#8719e0` | `#cbaeff` | `#bb91ff` |
-| `--color-accentBorder`       | Selected outlines and focus rings.                                                       | `#8719e0` | `#a45aff` | `#a660ff` |
-| `--color-accentSubtle`       | Tinted surface for selected rows and pills.                                              | `#efe7fe` | `#44427c` | `#342553` |
-| `--color-accentSubtleText`   | Accent text on the tinted surface.                                                       | `#8719e0` | `#cbaeff` | `#bb91ff` |
-| `--color-backgroundPage`     | The page behind cards and tables.                                                        | `#e8ecf0` | `#080811` | `#373b4a` |
-| `--color-background`         | Tables, cards, inputs and other content surfaces.                                        | `#ffffff` | `#243b53` | `#141520` |
-| `--color-backgroundRaised`   | Menus, tooltips, modals and buttons.                                                     | `#ffffff` | `#243b53` | `#242733` |
-| `--color-backgroundHover`    | A hovered row on a content surface.                                                      | `#f7fafc` | `#334e68` | `#4d5768` |
-| `--color-backgroundSelected` | A selected row on a content surface.                                                     | `#efe7fe` | `#44427c` | `#342553` |
-| `--color-border`             | Lines between rows and around menus and tooltips.                                        | `#e8ecf0` | `#486581` | `#373b4a` |
-| `--color-borderStrong`       | Stronger lines, such as button and input outlines and dividers.                          | `#9fb3c8` | `#829ab1` | `#747c8b` |
-| `--color-text`               | Primary text.                                                                            | `#272630` | `#d9e2ec` | `#e8ecf0` |
-| `--color-textSecondary`      | Supporting text such as descriptions and labels.                                         | `#627d98` | `#9fb3c8` | `#bdc5cf` |
-| `--color-textTertiary`       | The least prominent text, such as hints.                                                 | `#9fb3c8` | `#829ab1` | `#98a1ae` |
-| `--color-success`            | Success and notice messages. Their fills and text are worked out from it.                | `#27ab83` | `#3ebd93` | `#3ebd93` |
-| `--color-warning`            | Warning messages. Their fills and text are worked out from it.                           | `#e6bb20` | `#f5e35d` | `#f5e35d` |
-| `--color-error`              | Error messages. Their fills and text are worked out from it.                             | `#e12d39` | `#e12d39` | `#e12d39` |
-| `--color-info`               | Informational messages. Their fill and text are worked out from it.                      | `#2b8fed` | `#40a5f7` | `#40a5f7` |
+| Variable                          | Used For                                                                                 | Light     | Dark      | Midnight  |
+| --------------------------------- | ---------------------------------------------------------------------------------------- | --------- | --------- | --------- |
+| `--color-accent`                  | The one color a theme sets to restyle primary buttons, links, focus rings and selection. | `#8719e0` | `#9446ed` | `#9446ed` |
+| `--color-accentContrast`          | Text and icons on an accent fill.                                                        | `#ffffff` | `#ffffff` | `#ffffff` |
+| `--color-accentHover`             | Hovered and pressed accent fill.                                                         | `#7300c3` | `#822fd8` | `#822fd8` |
+| `--color-accentText`              | The accent as text or an icon on the page and on tables.                                 | `#8719e0` | `#cbaeff` | `#bb91ff` |
+| `--color-accentBorder`            | Selected outlines and focus rings.                                                       | `#8719e0` | `#a45aff` | `#a660ff` |
+| `--color-accentSubtle`            | Tinted surface for selected rows and pills.                                              | `#efe7fe` | `#44427c` | `#342553` |
+| `--color-accentSubtleText`        | Accent text on the tinted surface.                                                       | `#8719e0` | `#cbaeff` | `#bb91ff` |
+| `--color-backgroundPage`          | The page behind cards and tables.                                                        | `#e8ecf0` | `#080811` | `#373b4a` |
+| `--color-background`              | Tables, cards, inputs and other content surfaces.                                        | `#ffffff` | `#243b53` | `#141520` |
+| `--color-backgroundRaised`        | Menus, tooltips, modals and buttons.                                                     | `#ffffff` | `#243b53` | `#242733` |
+| `--color-backgroundHover`         | A hovered row on a content surface.                                                      | `#f7fafc` | `#334e68` | `#4d5768` |
+| `--color-backgroundSelected`      | A selected row on a content surface.                                                     | `#efe7fe` | `#44427c` | `#342553` |
+| `--color-border`                  | Lines between rows and around menus and tooltips.                                        | `#e8ecf0` | `#486581` | `#373b4a` |
+| `--color-borderStrong`            | Stronger lines, such as button and input outlines and dividers.                          | `#9fb3c8` | `#829ab1` | `#747c8b` |
+| `--color-text`                    | Primary text.                                                                            | `#272630` | `#d9e2ec` | `#e8ecf0` |
+| `--color-textSecondary`           | Supporting text such as descriptions and labels.                                         | `#627d98` | `#9fb3c8` | `#bdc5cf` |
+| `--color-textTertiary`            | The least prominent text, such as hints.                                                 | `#9fb3c8` | `#829ab1` | `#98a1ae` |
+| `--color-success`                 | Success and notice messages. Their fills and text are worked out from it.                | `#27ab83` | `#3ebd93` | `#3ebd93` |
+| `--color-warning`                 | Warning messages. Their fills and text are worked out from it.                           | `#e6bb20` | `#f5e35d` | `#f5e35d` |
+| `--color-error`                   | Error messages. Their fills and text are worked out from it.                             | `#e12d39` | `#e12d39` | `#e12d39` |
+| `--color-info`                    | Informational messages. Their fill and text are worked out from it.                      | `#2b8fed` | `#40a5f7` | `#40a5f7` |
+| `--color-inputBackground`         | The neutral fill of a text field.                                                        | `#e8ecf0` | `#102a43` | `#080811` |
+| `--color-inputBackgroundDisabled` | The fill of a disabled text field.                                                       | `#f6f8fa` | `#102a43` | `#080811` |
+| `--color-inputBackgroundInvalid`  | The fill of a text field whose value is invalid.                                         | `#ffe4e1` | `#610316` | `#610316` |
+| `--color-inputBorder`             | The inset outline of a text field at rest.                                               | `#d4dae0` | `#334e68` | `#242733` |
+| `--color-inputBorderHover`        | The inset outline of a hovered text field.                                               | `#bcccdc` | `#486581` | `#4d5768` |
+| `--color-inputBorderFocused`      | The inset outline of a focused text field.                                               | `#627d98` | `#829ab1` | `#747c8b` |
+| `--color-inputTextPlaceholder`    | Placeholder text in a text field.                                                        | `#486581` | `#9fb3c8` | `#98a1ae` |
+| `--color-inputTextDisabled`       | The value of a disabled text field.                                                      | `#829ab1` | `#627d98` | `#4d5768` |
 
 ## All Other Variables
 

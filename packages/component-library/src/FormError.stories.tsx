@@ -24,7 +24,7 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: 'FormError displays validation error messages in red text.',
+        story: 'FormError shows a validation message in the theme error color.',
       },
     },
   },
@@ -35,15 +35,19 @@ export const InFormContext: Story = {
     <View
       style={{ display: 'flex', flexDirection: 'column', gap: 5, width: 250 }}
     >
-      <Input placeholder="Email address" style={{ borderColor: 'red' }} />
-      <FormError>Please enter a valid email address</FormError>
+      <Input
+        size="medium"
+        aria-label="Email address"
+        defaultValue="not-an-email"
+        error="Enter a valid email address."
+      />
     </View>
   ),
   parameters: {
     docs: {
       description: {
         story:
-          'FormError displayed below an input field with validation error.',
+          "Input's error prop renders a FormError under the invalid field, in place of the hint, and links it with aria-describedby.",
       },
     },
   },
