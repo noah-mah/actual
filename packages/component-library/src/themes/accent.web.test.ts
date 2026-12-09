@@ -1,10 +1,12 @@
-import { wcagContrast } from 'culori';
+import { converter, wcagContrast } from 'culori';
 
 import { deriveAccentCss } from './accent';
 import { deriveAccent, derivedAccentTokens } from './source/derive';
 import { palette } from './source/palette';
 
 import { darkThemeCss, lightThemeCss } from './index';
+
+const toOklch = converter('oklch');
 
 function declarations(css: string | null) {
   return Object.fromEntries(
@@ -33,6 +35,17 @@ describe('deriveAccentCss', () => {
       'accentBorder',
       'accentSubtle',
       'accentSubtleText',
+      'buttonPrimaryGradientEnd',
+      'buttonPrimaryGradientHoverStart',
+      'buttonPrimaryGradientHoverMiddle',
+      'buttonPrimaryGradientHoverEnd',
+      'buttonPrimaryGradientPressedStart',
+      'buttonPrimaryGradientPressedEnd',
+      'checkboxToggleBackgroundSelected',
+      'checkboxToggleBackgroundSelectedTop',
+      'checkboxToggleBorderSelected',
+      'checkboxToggleHighlightSelected',
+      'checkboxToggleIndicatorSelected',
       'sidebarItemAccentSelected',
       'menuItemTextHeader',
       'menuKeybindingText',
@@ -41,6 +54,27 @@ describe('deriveAccentCss', () => {
     ]);
     expect(wcagContrast(derived.accentText, '#ffffff')).toBeGreaterThanOrEqual(
       4.5,
+    );
+  });
+
+  it('moves the Primary button and Toggle shades onto a custom accent', () => {
+    const accent = '#0a7d5a';
+    const derived = declarations(
+      deriveAccentCss('light', `:root { --color-accent: ${accent}; }`),
+    );
+    const lightness = (css: string) => toOklch(css)?.l ?? 0;
+
+    expect(derived.buttonPrimaryGradientEnd).toBe(accent);
+    expect(derived.checkboxToggleBackgroundSelected).toBe(accent);
+    // Shades keep their lightness step from the default purple accent.
+    expect(lightness(derived.buttonPrimaryGradientHoverStart)).toBeCloseTo(
+      lightness(accent) +
+        lightness(palette.purple300) -
+        lightness(palette.purple500),
+      2,
+    );
+    expect(lightness(derived.buttonPrimaryGradientPressedEnd)).toBeLessThan(
+      lightness(accent),
     );
   });
 

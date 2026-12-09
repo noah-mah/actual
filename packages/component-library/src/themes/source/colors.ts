@@ -750,10 +750,9 @@ export const colors = {
     description: "Bottom of the toggle thumb's gradient.",
   },
   checkboxToggleThumbShadow: {
-    light: { raw: '#0000000d' },
-    dark: { raw: '#0000002e' },
-    midnight: { raw: '#0000002e' },
-    description: 'Contact shadow under the toggle thumb.',
+    all: { ref: 'buttonNormalContactShadow' },
+    description:
+      'Contact shadow under the toggle thumb. Shares the button contact shadow.',
   },
 
   pillBackground: { light: 'navy150', dark: 'navy800', midnight: 'gray500' },

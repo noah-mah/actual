@@ -47,7 +47,7 @@ Start with these. Many of the variables further down follow them, so a theme can
 | `--color-checkboxToggleIndicatorSelected`     | Dot in the thumb of a toggle that is on, and its outline.                                | `#7a0ecc`   | `#7a0ecc`   | `#7a0ecc`   |
 | `--color-checkboxToggleThumb`                 | Toggle thumb, and the top of its gradient.                                               | `#ffffff`   | `#ffffff`   | `#ffffff`   |
 | `--color-checkboxToggleThumbShade`            | Bottom of the toggle thumb's gradient.                                                   | `#f6f8fa`   | `#f6f8fa`   | `#f6f8fa`   |
-| `--color-checkboxToggleThumbShadow`           | Contact shadow under the toggle thumb.                                                   | `#0000000d` | `#0000002e` | `#0000002e` |
+| `--color-checkboxToggleThumbShadow`           | Contact shadow under the toggle thumb. Shares the button contact shadow.                 | `#0000000d` | `#0000002e` | `#0000002e` |
 
 ## All Other Variables
 

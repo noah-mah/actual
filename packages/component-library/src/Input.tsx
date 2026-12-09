@@ -14,6 +14,7 @@ import { css, cx } from '@emotion/css';
 import { FormError } from './FormError';
 import { useResponsive } from './hooks/useResponsive';
 import { styles } from './styles';
+import type { CSSProperties } from './styles';
 import { theme } from './theme';
 import { inputSizeControl, inputSizeText, radius, spacing } from './tokens';
 import type { ComponentSize } from './tokens';
@@ -110,7 +111,7 @@ function getSizeStyles(size?: ComponentSize) {
   };
 }
 
-function forEachSize<T>(build: (size?: ComponentSize) => T) {
+function buildPerSize<T>(build: (size?: ComponentSize) => T) {
   return {
     default: build(),
     small: build('small'),
@@ -127,10 +128,10 @@ const sharedInputStyles = {
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   '::placeholder': { color: theme.inputTextPlaceholder },
-} as const;
+} as const satisfies CSSProperties;
 
 // A plain field: the <input> carries the chrome itself.
-const inputClassNames = forEachSize(size =>
+const inputClassNames = buildPerSize(size =>
   css({
     ...baseInputStyle,
     ...sharedInputStyles,
@@ -144,7 +145,7 @@ export const defaultInputClassName = inputClassNames.default;
 
 // A field with adornments: a wrapper carries the chrome and the <input>
 // inside it is bare.
-const adornedFieldClassNames = forEachSize(size =>
+const adornedFieldClassNames = buildPerSize(size =>
   css({
     ...baseInputStyle,
     boxSizing: 'border-box',
@@ -245,13 +246,19 @@ export function Input({
     ? adornedInputClassName
     : inputClassNames[sizeKey];
 
+  // With adornments the wrapper draws the chrome, so a plain className goes
+  // there; a render-prop className still styles the <input> itself.
+  const wrapperClassName =
+    hasAdornments && typeof className !== 'function' ? className : undefined;
+  const inputClassName = wrapperClassName == null ? className : undefined;
+
   let field = (
     <ReactAriaInput
       ref={ref}
       className={
-        typeof className === 'function'
-          ? renderProps => cx(baseClassName, className(renderProps))
-          : cx(baseClassName, className)
+        typeof inputClassName === 'function'
+          ? renderProps => cx(baseClassName, inputClassName(renderProps))
+          : cx(baseClassName, inputClassName)
       }
       {...props}
       aria-invalid={ariaInvalid}
@@ -281,7 +288,7 @@ export function Input({
   if (hasAdornments) {
     field = (
       <div
-        className={adornedFieldClassNames[sizeKey]}
+        className={cx(adornedFieldClassNames[sizeKey], wrapperClassName)}
         data-invalid={isInvalid || undefined}
         data-disabled={props.disabled || undefined}
         onMouseDown={focusInputFromField}

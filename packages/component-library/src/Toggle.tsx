@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 
 import { css } from '@emotion/css';
 
+import { focusRing, gradient, reducedMotion } from './styles';
 import { theme } from './theme';
 import { radius } from './tokens';
 import { View } from './View';
@@ -50,10 +51,7 @@ export const Toggle = ({
           height: 0,
           width: 0,
           opacity: 0,
-          '&:focus-visible + label': {
-            outline: `2px solid ${theme.formInputBorderSelected}`,
-            outlineOffset: 2,
-          },
+          '&:focus-visible + label': focusRing(theme.formInputBorderSelected),
         })}
         type="checkbox"
       />
@@ -76,7 +74,10 @@ export const Toggle = ({
           isOn
             ? {
                 backgroundColor: theme.checkboxToggleBackgroundSelected,
-                backgroundImage: `linear-gradient(in oklab 180deg, ${theme.checkboxToggleBackgroundSelectedTop} 0%, ${theme.checkboxToggleBackgroundSelected} 100%)`,
+                backgroundImage: gradient(
+                  theme.checkboxToggleBackgroundSelectedTop,
+                  theme.checkboxToggleBackgroundSelected,
+                ),
                 boxShadow: `inset 0 1px 0 ${theme.checkboxToggleHighlightSelected}, inset 0 0 0 1px ${theme.checkboxToggleBorderSelected}`,
               }
             : {
@@ -106,10 +107,13 @@ export const Toggle = ({
             height: thumb,
             borderRadius: radius.pill,
             backgroundColor: theme.checkboxToggleThumb,
-            backgroundImage: `linear-gradient(in oklab 180deg, ${theme.checkboxToggleThumb} 43%, ${theme.checkboxToggleThumbShade} 100%)`,
+            backgroundImage: gradient(
+              [theme.checkboxToggleThumb, '43%'],
+              theme.checkboxToggleThumbShade,
+            ),
             boxShadow: `0 1px 2px ${theme.checkboxToggleThumbShadow}`,
             transition: 'left 200ms ease, transform 200ms ease',
-            '@media (prefers-reduced-motion: reduce)': {
+            [reducedMotion]: {
               transition: 'none',
             },
           })}
@@ -125,7 +129,10 @@ export const Toggle = ({
               isOn
                 ? {
                     backgroundColor: theme.checkboxToggleBackgroundSelected,
-                    backgroundImage: `linear-gradient(in oklab 180deg, ${theme.checkboxToggleIndicatorSelected} 0%, ${theme.checkboxToggleBackgroundSelectedTop} 100%)`,
+                    backgroundImage: gradient(
+                      theme.checkboxToggleIndicatorSelected,
+                      theme.checkboxToggleBackgroundSelectedTop,
+                    ),
                     boxShadow: `inset 0 0 0 0.5px ${theme.checkboxToggleIndicatorSelected}`,
                   }
                 : {

@@ -4,7 +4,8 @@ import { Button as ReactAriaButton } from 'react-aria-components';
 
 import { css, cx, keyframes } from '@emotion/css';
 
-import { styles } from './styles';
+import { focusRing, gradient, reducedMotion, styles } from './styles';
+import type { CSSProperties as StyleObject } from './styles';
 import { theme } from './theme';
 import { componentSizeText, radius, spacing, tokens } from './tokens';
 import type { ComponentSize } from './tokens';
@@ -19,32 +20,13 @@ type ButtonVariant =
   | 'menu'
   | 'menuSelected';
 
-type StyleObject = Record<string, unknown>;
-
 type VariantStyle = {
   rest: StyleObject;
   hovered?: StyleObject;
   pressed?: StyleObject;
   disabled: StyleObject;
   focusRing: string;
-  // Paper scales Normal, Primary, Ghost and Delete to 98% on press. Bare and
-  // the sidebar menu buttons keep their size.
-  scalesOnPress: boolean;
 };
-
-// Paper draws every gradient top to bottom, mixed in Oklab. Browsers without
-// `in oklab` drop the image and keep the solid first stop underneath.
-function gradient(...stops: Array<string | [string, string]>) {
-  const list = stops
-    .map((stop, index) => {
-      if (Array.isArray(stop)) {
-        return `${stop[0]} ${stop[1]}`;
-      }
-      return `${stop} ${index === 0 ? '0%' : '100%'}`;
-    })
-    .join(', ');
-  return `linear-gradient(in oklab 180deg, ${list})`;
-}
 
 function gradientFill(...stops: Array<string | [string, string]>) {
   const first = stops[0];
@@ -79,7 +61,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.buttonNormalDisabledText,
     },
     focusRing: theme.accentSubtleText,
-    scalesOnPress: true,
   },
   primary: {
     rest: {
@@ -107,7 +88,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.buttonPrimaryDisabledRestText,
     },
     focusRing: theme.accentSubtleText,
-    scalesOnPress: true,
   },
   bare: {
     rest: {
@@ -121,7 +101,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.buttonBareDisabledText,
     },
     focusRing: theme.accentSubtleText,
-    scalesOnPress: false,
   },
   ghost: {
     rest: {
@@ -141,7 +120,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.buttonGhostDisabledText,
     },
     focusRing: theme.accentSubtleText,
-    scalesOnPress: true,
   },
   delete: {
     rest: {
@@ -169,7 +147,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.buttonDangerDisabledText,
     },
     focusRing: theme.accentSubtleText,
-    scalesOnPress: true,
   },
   menu: {
     rest: {
@@ -192,7 +169,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.sidebarTextMuted,
     },
     focusRing: theme.sidebarItemAccentSelected,
-    scalesOnPress: false,
   },
   menuSelected: {
     rest: {
@@ -211,7 +187,6 @@ const variantStyles: Record<ButtonVariant, VariantStyle> = {
       color: theme.sidebarTextMuted,
     },
     focusRing: theme.sidebarItemAccentSelected,
-    scalesOnPress: false,
   },
 };
 
@@ -324,7 +299,6 @@ function getButtonClassName({
 }) {
   const style = variantStyles[variant];
   const hasBorder = variant !== 'bare' || size != null;
-  const scalesOnPress = bounce && style.scalesOnPress;
 
   return css({
     alignItems: 'center',
@@ -344,13 +318,11 @@ function getButtonClassName({
     '&[data-hovered]': { cursor: 'pointer', ...style.hovered },
     '&[data-pressed]': {
       ...style.pressed,
-      ...(scalesOnPress && { transform: 'scale(0.98)' }),
+      // Paper scales every enabled button to 98% on press.
+      ...(bounce && { transform: 'scale(0.98)' }),
     },
-    '&[data-focus-visible]': {
-      outline: `2px solid ${style.focusRing}`,
-      outlineOffset: 2,
-    },
-    '@media (prefers-reduced-motion: reduce)': {
+    '&[data-focus-visible]': focusRing(style.focusRing),
+    [reducedMotion]: {
       transition: 'none',
       '&[data-pressed]': { transform: 'none' },
     },
@@ -421,7 +393,7 @@ const spinnerClassName = css({
   animationDuration: '0.8s',
   animationTimingFunction: 'linear',
   animationIterationCount: 'infinite',
-  '@media (prefers-reduced-motion: reduce)': {
+  [reducedMotion]: {
     animationDuration: '2.4s',
   },
 });
@@ -437,6 +409,7 @@ export const ButtonWithLoading = forwardRef<
     <Button
       {...buttonProps}
       ref={ref}
+      aria-busy={isLoading || undefined}
       style={buttonRenderProps => ({
         position: 'relative',
         ...(typeof style === 'function' ? style(buttonRenderProps) : style),

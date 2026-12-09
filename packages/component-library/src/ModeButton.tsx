@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 
 import { Button } from '#Button';
+import { gradient } from '#styles';
 import type { CSSProperties } from '#styles';
 import { theme } from '#theme';
 import { radius } from '#tokens';
@@ -36,7 +37,10 @@ export function ModeButton({
           color: theme.accentSubtleText,
           '&[data-hovered]': {
             backgroundColor: theme.buttonModeHoverGradientStart,
-            backgroundImage: `linear-gradient(in oklab 180deg, ${theme.buttonModeHoverGradientStart} 0%, ${theme.buttonModeHoverGradientEnd} 100%)`,
+            backgroundImage: gradient(
+              theme.buttonModeHoverGradientStart,
+              theme.buttonModeHoverGradientEnd,
+            ),
           },
           '&[data-pressed]': {
             backgroundColor: theme.buttonModePressedFill,

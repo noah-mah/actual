@@ -86,12 +86,6 @@ type ComponentSizeTextValues = {
   lineHeight: string;
 };
 
-type ComponentSizeControlValues = {
-  paddingY: number;
-  paddingX: number;
-  minHeight?: number;
-};
-
 // Typographic scale, aligned with styles.ts (smallText 13, mediumText 14,
 // verySmallText 12, mobileMenuItem 16). Small and medium are the same at
 // every width; large steps up on mobile for readability and extra-large
@@ -123,39 +117,6 @@ export const componentSizeText: Record<
     small: { fontSize: 16, lineHeight: '24px' },
     medium: { fontSize: 16, lineHeight: '22px' },
     wide: { fontSize: 16, lineHeight: '22px' },
-  },
-};
-
-// Padding and min-height for controls (Button, Input). The `medium` row
-// reproduces today's default look exactly (5px / 5px 10px, no
-// min-height). `extra-large` narrow hits the 40px mobile touch target.
-export const componentSizeControl: Record<
-  ComponentSize,
-  Record<BreakpointGroup, ComponentSizeControlValues>
-> = {
-  small: {
-    narrow: { paddingY: 3, paddingX: spacing.sm, minHeight: 24 },
-    small: { paddingY: 3, paddingX: spacing.sm, minHeight: 24 },
-    medium: { paddingY: 3, paddingX: spacing.sm, minHeight: 24 },
-    wide: { paddingY: 3, paddingX: spacing.sm, minHeight: 24 },
-  },
-  medium: {
-    narrow: { paddingY: 5, paddingX: 10 },
-    small: { paddingY: 5, paddingX: 10 },
-    medium: { paddingY: 5, paddingX: 10 },
-    wide: { paddingY: 5, paddingX: 10 },
-  },
-  large: {
-    narrow: { paddingY: spacing.sm, paddingX: spacing.md, minHeight: 36 },
-    small: { paddingY: 6, paddingX: spacing.md, minHeight: 32 },
-    medium: { paddingY: 6, paddingX: spacing.md, minHeight: 32 },
-    wide: { paddingY: 6, paddingX: spacing.md, minHeight: 32 },
-  },
-  'extra-large': {
-    narrow: { paddingY: 10, paddingX: 14, minHeight: 40 },
-    small: { paddingY: spacing.sm, paddingX: spacing.md, minHeight: 36 },
-    medium: { paddingY: spacing.sm, paddingX: spacing.md, minHeight: 36 },
-    wide: { paddingY: spacing.sm, paddingX: spacing.md, minHeight: 36 },
   },
 };
 

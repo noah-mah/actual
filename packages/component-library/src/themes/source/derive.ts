@@ -98,6 +98,33 @@ function withoutOlive(color: ReturnType<typeof toColor>) {
   return { ...color, h: color.h - oliveShift * (1 - distance / oliveBand) };
 }
 
+/**
+ * Moves a built-in shade of the default accent onto a custom accent. The
+ * shade keeps its lightness step and relative chroma from the default accent,
+ * and takes the custom accent's hue.
+ */
+export function accentShade(
+  accent: string,
+  defaultAccent: string,
+  defaultShade: string,
+) {
+  const custom = toColor(accent);
+  const base = toColor(defaultAccent);
+  const shade = toColor(defaultShade);
+  const chromaScale = base.c > 0 ? shade.c / base.c : 1;
+  return formatHex(
+    clampChroma(
+      {
+        ...custom,
+        l: Math.min(1, Math.max(0, custom.l + shade.l - base.l)),
+        c: (custom.c ?? 0) * chromaScale,
+      },
+      'oklch',
+      'rgb',
+    ),
+  );
+}
+
 function withLightness(css: string, lightness: number) {
   return atLightness(toColor(css), lightness);
 }

@@ -27,6 +27,27 @@ const shadowSheet = {
   boxShadow: '0 -4px 24px rgba(0,0,0,0.2)',
 };
 
+// Paper draws every gradient top to bottom, mixed in Oklab. Browsers without
+// `in oklab` drop the image and keep the solid background color underneath.
+export function gradient(...stops: Array<string | [string, string]>) {
+  const list = stops
+    .map((stop, index) => {
+      if (Array.isArray(stop)) {
+        return `${stop[0]} ${stop[1]}`;
+      }
+      return `${stop} ${index === 0 ? '0%' : '100%'}`;
+    })
+    .join(', ');
+  return `linear-gradient(in oklab 180deg, ${list})`;
+}
+
+// The redesigned keyboard focus ring: 2 px with a 2 px gap.
+export function focusRing(color: string) {
+  return { outline: `2px solid ${color}`, outlineOffset: 2 };
+}
+
+export const reducedMotion = '@media (prefers-reduced-motion: reduce)';
+
 export const styles: CSSProperties = {
   incomeHeaderHeight: 70,
   // oxlint-disable-next-line actual/no-color-literals
@@ -163,8 +184,8 @@ export const styles: CSSProperties = {
     whiteSpace: 'nowrap',
     border: 0,
   },
-  // Compact tooltip surface. Callers spread it into Tooltip and Popover
-  // styles, so it carries the redesigned look to them unchanged.
+  // Compact tooltip surface. Tooltip uses it, and callers that build their
+  // own tooltip-like surfaces spread it, so they get the redesigned look.
   tooltip: {
     padding: `6px 10px`,
     ...shadowOverlay,

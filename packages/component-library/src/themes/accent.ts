@@ -1,6 +1,7 @@
 import { converter, parse } from './source/color';
 import { colors } from './source/colors';
 import {
+  accentShade,
   accentSurfaceTokens,
   deriveAccent,
   derivedAccentTokens,
@@ -23,6 +24,22 @@ const customPropertyPattern = /^--[A-Za-z0-9_-]+$/;
 const toRgb = converter('rgb');
 const paletteColors: Record<string, string> = palette;
 const definitions: Record<string, TokenDefinition> = colors;
+
+// Tokens drawn from the purple palette that should follow a custom accent:
+// the Primary button gradient and the switched-on Toggle.
+const accentShadeTokens = [
+  'buttonPrimaryGradientEnd',
+  'buttonPrimaryGradientHoverStart',
+  'buttonPrimaryGradientHoverMiddle',
+  'buttonPrimaryGradientHoverEnd',
+  'buttonPrimaryGradientPressedStart',
+  'buttonPrimaryGradientPressedEnd',
+  'checkboxToggleBackgroundSelected',
+  'checkboxToggleBackgroundSelectedTop',
+  'checkboxToggleBorderSelected',
+  'checkboxToggleHighlightSelected',
+  'checkboxToggleIndicatorSelected',
+];
 
 function accentTextOnTokens(theme: ThemeName) {
   return Object.entries(definitions).flatMap(([name, definition]) => {
@@ -162,6 +179,17 @@ function derive(theme: ThemeName, css: string) {
       mobilePage: toHex(mobilePage),
     },
   );
+  const defaultAccent = toHex(builtIn('accent'));
+  const shadeValues = accentShadeTokens.map(name => {
+    const defaultShade = toHex(builtIn(name));
+    return {
+      name,
+      value:
+        accentSet.accent === defaultAccent
+          ? defaultShade
+          : accentShade(accentSet.accent, defaultAccent, defaultShade),
+    };
+  });
   const statusFollowers = statusTokens(theme);
   const statusValues = new Map<string, string>();
   for (const status of new Set(statusFollowers.map(token => token.status))) {
@@ -188,6 +216,7 @@ function derive(theme: ThemeName, css: string) {
       derivedAccentTokens.map(name => [name, accentSet[name]]),
     ),
     ...Object.fromEntries(statusValues),
+    ...Object.fromEntries(shadeValues.map(({ name, value }) => [name, value])),
   });
   const readSetSurface = surfaceReader(resolveWithSet);
   const readFill = (token: string, over?: string) => {
@@ -200,6 +229,7 @@ function derive(theme: ThemeName, css: string) {
   const derived = [
     ...derivedAccentTokens.map(name => ({ name, value: accentSet[name] })),
     ...[...statusValues].map(([name, value]) => ({ name, value })),
+    ...shadeValues,
     ...textOnTokens.map(token => ({
       name: token.name,
       value: nearestWithContrast(
